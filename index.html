@@ -117,7 +117,7 @@ label{display:block;font-size:12px;color:var(--gy);margin:10px 0 4px}
 <script>
 'use strict';
 /* ===== 定数 ===== */
-const APP_VER='2.0.6',SCHEMA=2;
+const APP_VER='2.0.7',SCHEMA=2;
 const SNS=['TikTok','X','Instagram'];
 const ST={job:['未対応','案内済み','返信あり','興味あり','面談予定','体験予定','体験済み','採用','見送り'],cust:['未対応','案内済み','返信あり','興味あり','来店予定','来店済み','見送り','配信停止']};
 const TYPE={job:'求人',cust:'無料初回'};
@@ -173,7 +173,7 @@ function lockUI(){
   else{const a=S.meta.auth;if(await hashPw(pw,a.salt)===a.hash){oplog('ログイン');unlock()}else{e.textContent='パスワードが違います'}}};
  $('#pwgo').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter'&&!set)go()};
 }
-function unlock(){try{sessionStorage.setItem('x8ok','1')}catch(_){}$('#lock').style.display='none';render();if(overdue().length)toast('⚠ 予約時刻を過ぎた投稿があります',1)}
+function unlock(){try{sessionStorage.setItem('x8ok','1')}catch(_){}if(S.meta.lockHold!==false)setMeta('unlockUntil',Date.now()+7*864e5);$('#lock').style.display='none';render();if(overdue().length)toast('⚠ 予約時刻を過ぎた投稿があります',1)}
 /* ===== テンプレート(初期) ===== */
 const SEEDS=[
  {seed:'job_inexp',type:'job',phase:'first',cat:'未経験者向け求人',name:'未経験者向け求人',body:'{name}さん、はじめまして。X8本店です。\n投稿を見てくださりありがとうございます。\n未経験の方も歓迎しています。先輩スタッフがサポートしますので、まずはお話だけでも大丈夫です。\nご興味があれば、お気軽にご返信ください。\n※不要な場合は「停止」とご返信ください。'},
@@ -206,6 +206,11 @@ const rKey=r=>r.type+'|'+r.sns+'|'+normUser(r.user).toLowerCase();
 const profUrl=r=>r.url||({TikTok:'https://www.tiktok.com/@',X:'https://x.com/',Instagram:'https://www.instagram.com/'}[r.sns]+normUser(r.user));
 const byId=(a,id)=>a.find(x=>x.id===id);
 const chipSt=s=>`<span class="chip ${['体験済み','採用','来店済み'].includes(s)?'g':['未対応'].includes(s)?'m':['見送り','配信停止'].includes(s)?'r':''}">${esc(s)}</span>`;
+function parseProfile(line){line=String(line).trim();if(!line)return null;let m;const clean=line.match(/https?:\/\/\S+/);const url=clean?clean[0].split(/[?#]/)[0]:'';
+ if(m=line.match(/tiktok\.com\/@([^\/?#\s]+)/i))return{sns:'TikTok',user:m[1],url:'https://www.tiktok.com/@'+m[1]};
+ if(m=line.match(/instagram\.com\/([^\/?#\s]+)/i))return ['p','reel','reels','explore','stories','accounts'].includes(m[1])?{bad:1}:{sns:'Instagram',user:m[1],url:'https://www.instagram.com/'+m[1]+'/'};
+ if(m=line.match(/(?:x|twitter)\.com\/([^\/?#\s]+)/i))return ['i','home','intent','search','hashtag','share','compose'].includes(m[1])?{bad:1}:{sns:'X',user:m[1],url:'https://x.com/'+m[1]};
+ if(clean)return{bad:1};const u=normUser(line.split(/\s+/)[0]);return u?{user:u}:null}
 function refreshLd(){V.ld={};S.dmlog.forEach(d=>{if(!V.ld[d.key]||d.at>V.ld[d.key])V.ld[d.key]=d.at})}
 const daysAgo=iso=>iso?(Date.now()-new Date(iso).getTime())/864e5:0;
 const replyNeed=r=>r.status==='返信あり'&&!isOpt(r)&&(!r.respondedAt||r.respondedAt<(r.replyAt||''));
@@ -254,6 +259,7 @@ function vHome(){
  const tile=(n,l,attr)=>`<div class="stat tap" data-a="go" ${attr}><b>${n}</b><span>${l}</span></div>`;
  return `${od.length?`<div class="warn err"><b>⚠ 予約時刻を過ぎた投稿 ${od.length}件</b><br><span class="muted">APIが未接続のため自動投稿されていません。手動で投稿してください。</span><br><button class="b s" style="margin-top:8px" data-a="go" data-tab="x" data-sub="list" data-xf="overdue">今すぐ確認する</button></div>`:''}
  ${bkOld?`<div class="warn">⚠ ${lb?'最後のバックアップから'+Math.floor(daysAgo(lb))+'日経過しています。':'まだバックアップがありません。'}Safariのデータ削除で端末内データは消えます。<br><button class="b s" style="margin-top:8px" data-a="bkJson">ワンタップでバックアップ</button></div>`:''}
+ <button class="b w big" style="margin-bottom:8px" data-a="qAdd">＋ 反応者をかんたん登録</button>
  <div class="grid" style="margin-bottom:10px"><button class="b big" data-a="go" data-tab="dm" data-mode="job" data-grp="new">求人DM<br><small>未案内 ${cnt('job','new')}人</small></button><button class="b big" data-a="go" data-tab="dm" data-mode="cust" data-grp="new">無料初回DM<br><small>未案内 ${cnt('cust','new')}人</small></button></div>
  <h2>対応が必要な項目</h2><div class="card gold">
  <div class="item row"><span>予約時刻を過ぎた投稿</span><button class="chip ${od.length?'r':'m'}" data-a="go" data-tab="x" data-sub="list" data-xf="overdue">${od.length}件</button></div>
@@ -289,7 +295,8 @@ function vReact(){const f=V.rf,m=f.mode;
  return `<div class="seg">${['job','cust'].map(t=>`<button class="${m===t?'on':''}" data-a="rf" data-k="mode" data-v="${t}">${TYPE[t]}</button>`).join('')}</div>
  <div class="tabs">${['',...SNS].map(s=>`<button class="${f.sns===s?'on':''}" data-a="rf" data-k="sns" data-v="${s}">${s||'全SNS'}</button>`).join('')}</div>
  <div class="tabs">${quick.map(x=>`<button class="${f.quick===x[0]?'on':''}" data-a="rf" data-k="quick" data-v="${x[0]}">${x[1]} ${x[0]?cnt(m,x[0]):''}</button>`).join('')}</div>
- <div class="row" style="margin-bottom:8px"><button class="b" style="flex:1" data-a="rAdd">＋ 登録</button><button class="b o" style="flex:1" data-a="rImp">CSV取込</button><button class="b o" style="flex:1" data-a="bulkToggle">${V.bulk?'選択終了':'選択'}</button></div>
+ <button class="b w big" style="margin-bottom:8px" data-a="qAdd">＋ かんたん登録(名前・URLを貼るだけ)</button>
+ <div class="grid g3" style="margin-bottom:8px"><button class="b o s" data-a="rAdd">詳細登録</button><button class="b o s" data-a="rImp">CSV取込</button><button class="b o s" data-a="bulkToggle">${V.bulk?'選択終了':'選択'}</button></div>
  <input data-i="rf" data-k="q" placeholder="ユーザー名・投稿・備考で検索" value="${esc(f.q)}" style="margin-bottom:8px">
  <div class="grid" style="margin-bottom:8px"><select data-i="rf" data-k="st"><option value="">全ステータス</option>${ST[m].map(s=>`<option ${f.st===s?'selected':''}>${s}</option>`).join('')}</select>
  <select data-i="rf" data-k="sort">${[['new','登録が新しい順'],['old','登録が古い順'],['name','名前順'],['st','ステータス順']].map(x=>`<option value="${x[0]}" ${f.sort===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
@@ -297,7 +304,7 @@ function vReact(){const f=V.rf,m=f.mode;
  <div class="muted" id="rcnt">${n}件 ${ns?'/ 選択中 '+ns+'件':''}</div>
  <div class="card" id="rlist" style="margin-top:6px">${reactList()}</div>
  ${V.bulk?`<div class="bulk"><button class="b s o" data-a="bkAll">全選択</button><button class="b s" data-a="bkDm">DM送信</button><button class="b s o" data-a="bkStatus">ステータス</button><button class="b s o" data-a="bkCsv">CSV出力</button><button class="b s d" data-a="bkDel">削除</button></div>`:''}`}
-function reactForm(r){r=r||{sns:V.rf.sns||'X',type:V.rf.mode,user:'',url:'',at:nowISO(),post:'',status:'未対応',note:'',tag:''};
+function reactForm(r){r=r||{sns:V.rf.sns||(S.meta.last||{}).sns||'X',type:V.rf.mode,user:'',url:'',at:nowISO(),post:'',status:'未対応',note:'',tag:''};
  const ds=r.id?S.dmlog.filter(d=>d.key===rKey(r)).sort((a,b)=>b.at.localeCompare(a.at)):[];
  return `<h2>${r.id?'反応者の詳細':'反応者を登録'} <span class="chip">${TYPE[r.type]}</span></h2>
  <div class="grid"><div><label>SNS</label><select id="f_sns">${SNS.map(s=>`<option ${r.sns===s?'selected':''}>${s}</option>`).join('')}</select></div>
@@ -584,6 +591,22 @@ const A={
  ptUse(t){V.draft.text=byId(S.meta.ptpl,t.dataset.id).text;closeSheet();render()},
  async ptDel(t){await setMeta('ptpl',S.meta.ptpl.filter(p=>p.id!==t.dataset.id));A.ptPick()},
  qSrcSel(t){},
+ qAdd(){const l=S.meta.last||{};sheet(`<h2>かんたん登録</h2><div class="muted">ユーザー名、またはプロフィールのURLを貼り付けてください(1行に1人・複数OK)。URLならSNSも自動で判定します。</div>
+  <button class="b w big" style="margin-top:8px" data-a="qaPaste">クリップボードから貼り付け</button>
+  <textarea id="qa_text" style="min-height:110px;margin-top:8px" placeholder="例)\n@taro123\nhttps://www.tiktok.com/@hana"></textarea>
+  <div class="grid"><div><label>SNS(URLが無いとき)</label><select id="qa_sns">${SNS.map(x=>`<option ${(V.rf.sns||l.sns||'X')===x?'selected':''}>${x}</option>`).join('')}</select></div><div><label>区分</label><select id="qa_type"><option value="job" ${(l.type||V.rf.mode)==='job'?'selected':''}>求人</option><option value="cust" ${(l.type||V.rf.mode)==='cust'?'selected':''}>無料初回</option></select></div></div>
+  <label>反応した投稿(任意)</label><input id="qa_post" value="${esc(l.post||'')}" placeholder="例)12/10の求人投稿">
+  <button class="b w big" style="margin-top:12px" data-a="qaGo">登録する</button>`)},
+ async qaPaste(){try{const t=await navigator.clipboard.readText();if(!t.trim())return toast('クリップボードが空です',1);const a=$('#qa_text');a.value=(a.value?a.value+'\n':'')+t.trim()}catch(e){toast('貼り付けが許可されませんでした。入力欄に直接貼ってください',1)}},
+ async qaGo(){
+  const lines=val('qa_text').split('\n'),defS=val('qa_sns'),type=val('qa_type'),post=val('qa_post').trim();let add=0,dup=0,bad=0,opt=0;const seen=new Set();
+  for(const ln of lines){const p=parseProfile(ln);if(!p)continue;if(p.bad){bad++;continue}
+   const r={sns:p.sns||defS,type,user:p.user,url:p.url||'',tag:'',at:nowISO(),post,status:'未対応',note:'',guided:false,lastAt:'',hist:[]};const k=rKey(r);
+   if(seen.has(k)||S.reactors.some(x=>rKey(x)===k)){dup++;continue}seen.add(k);if(isOpt(r))opt++;r.id=uid();S.reactors.push(r);await save('reactors',r);add++}
+  await setMeta('last',{sns:defS,type,post});if(add)oplog('かんたん登録 '+add+'件');
+  V.rf.mode=type;V.rf.quick='';V.rf.sns='';closeSheet();V.tab='react';render();
+  toast(add?`${add}人を登録しました${dup?'(重複'+dup+')':''}${bad?'(読めない行'+bad+')':''}`:(dup?'すべて登録済みでした':'登録できる行がありません'),!add)},
+ async holdToggle(){const on=S.meta.lockHold!==false;await setMeta('lockHold',!on);if(on)await setMeta('unlockUntil',0);else await setMeta('unlockUntil',Date.now()+7*864e5);settingsSheet()},
  qSet(t){V.qs[t.dataset.k]=t.dataset.v;if(QURL.test(V.draft.quoteUrl))V.pats=genQuote();render()},
  qRegen(){if(!QURL.test(V.draft.quoteUrl))return toast('先に引用元のリンクを入れてください',1);V.pats=genQuote();render()},
  async qPaste(){let t='';try{t=await navigator.clipboard.readText()}catch(e){return toast('貼り付けが許可されませんでした。下の入力欄にリンクを貼ってください',1)}
@@ -683,7 +706,7 @@ function settingsSheet(){
  <div class="card"><b>配信停止リスト(${opt.length}件)</b>${opt.map(([k,v])=>`<div class="item row"><span>${esc(v.sns)} @${esc(v.user)}</span><button class="b o s" data-a="optDel" data-k="${esc(k)}">解除</button></div>`).join('')||'<div class="muted">なし</div>'}</div>
  <div class="card"><b>操作履歴(直近)</b><div style="max-height:150px;overflow:auto;font-size:12px" class="muted">${(S.meta.oplog||[]).slice(0,40).map(x=>esc(x.at.slice(5).replace('T',' ')+' '+x.t)).join('<br>')||'なし'}</div></div>
  <div class="card"><b>エラーログ(${S.errors.length}件)</b><div style="max-height:130px;overflow:auto;font-size:12px" class="muted">${S.errors.slice(0,30).map(x=>esc(x.at.slice(5).replace('T',' ')+' '+x.where+': '+x.msg)).join('<br>')||'なし'}</div>${S.errors.length?'<button class="b o s" style="margin-top:6px" data-a="errClr">ログを消去</button>':''}</div>
- <div class="card"><b>パスワード</b><input id="np" type="password" placeholder="新しいパスワード(6文字以上)" style="margin-top:6px"><button class="b o w" style="margin-top:6px" data-a="pwChg">変更</button><button class="b o w" style="margin-top:6px" data-a="lockNow">今すぐロック</button></div>
+ <div class="card"><b>パスワード</b><input id="np" type="password" placeholder="新しいパスワード(6文字以上)" style="margin-top:6px"><button class="b o w" style="margin-top:6px" data-a="pwChg">変更</button><button class="b o w" style="margin-top:6px" data-a="lockNow">今すぐロック</button><div class="row" style="margin-top:10px"><span class="muted">開くたびにパスワードを聞かない(7日間保持)</span><button class="b s ${S.meta.lockHold!==false?'':'o'}" data-a="holdToggle">${S.meta.lockHold!==false?'ON':'OFF'}</button></div></div>
  <div class="card"><b style="color:var(--rd)">データ削除</b><div class="muted">反応者・DM履歴・投稿・実績をすべて削除します。</div><button class="b d w" style="margin-top:6px" data-a="wipe">全データを削除</button></div>`)}
 Object.assign(A,{
  async bkJson(){const ok=await dl('x8sns-backup-'+today()+'.json',JSON.stringify(dataObj(),null,1),'application/json');if(ok!==false){await setMeta('lastBackup',nowISO());oplog('JSONバックアップ');toast('バックアップを作成しました');render()}},
@@ -691,7 +714,7 @@ Object.assign(A,{
  exportDm(){const h=['at','sns','user','type','template','reply','body'];const t=[h.join(',')].concat(S.dmlog.map(d=>[d.at,d.sns,d.user,TYPE[d.type],d.tplName,d.reply?'1':'0',d.body].map(csvCell).join(','))).join('\n');dl('x8sns-dm-'+today()+'.csv','﻿'+t,'text/csv');toast('DM履歴をCSV出力')},
  async errClr(){S.errors=[];await DB.clear('errors');settingsSheet()},
  async pwChg(){const p=val('np');if(p.length<6)return toast('6文字以上にしてください',1);const salt=b64(crypto.getRandomValues(new Uint8Array(16)));await setMeta('auth',{salt,hash:await hashPw(p,salt)});oplog('パスワード変更');toast('変更しました')},
- lockNow(){try{sessionStorage.removeItem('x8ok')}catch(_){}location.reload()},
+ async lockNow(){try{sessionStorage.removeItem('x8ok')}catch(_){}await setMeta('unlockUntil',0);location.reload()},
  wipe(){ask('反応者・DM履歴・投稿・実績をすべて削除します。\n削除前の状態は「この状態に戻す」で復元できます。','全データを削除',async()=>{await snapshot('全削除前');for(const s of ['reactors','dmlog','posts','metrics'])await DB.clear(s),S[s]=[];await setMeta('opt',{});oplog('全データ削除');closeSheet();render();toast('削除しました')},'削除')},
  undoRestore(){const sn=S.meta.snapshot;ask('「'+sn.label+'」('+sn.at.replace('T',' ')+')の状態に戻します。現在のデータは置き換わります。','戻す',async()=>{try{await applyImport(JSON.parse(sn.json),'replace',true);closeSheet();render();toast('戻しました')}catch(e){toast('失敗: '+e.message,1)}},'戻す')},
  impMode(t){V.impMode=t.dataset.v;showImport()},
@@ -731,7 +754,7 @@ window.addEventListener('online',()=>{V.offline=false;render()});window.addEvent
  catch(e){$('#boot').innerHTML='<p class="muted">この環境ではデータ保存(IndexedDB)が使えません。Safariのプライベートモードを解除してください。<br>'+esc(e.message)+'</p>';return}
  V.offline=navigator.onLine===false;
  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(nw)nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){V.upd=true;render()}})})}).catch(e=>logErr('sw',e))}
- let ok=false;try{ok=sessionStorage.getItem('x8ok')==='1'}catch(_){}
+ let ok=false;try{ok=sessionStorage.getItem('x8ok')==='1'}catch(_){}if(!ok&&S.meta.lockHold!==false&&(S.meta.unlockUntil||0)>Date.now()){ok=true;setMeta('unlockUntil',Date.now()+7*864e5)}
  $('#boot').style.display='none';
  if(ok&&S.meta.auth){render()}else lockUI();
 })();
