@@ -117,7 +117,7 @@ label{display:block;font-size:12px;color:var(--gy);margin:10px 0 4px}
 <script>
 'use strict';
 /* ===== 定数 ===== */
-const APP_VER='2.0.7',SCHEMA=2;
+const APP_VER='2.0.8',SCHEMA=2;
 const SNS=['TikTok','X','Instagram'];
 const ST={job:['未対応','案内済み','返信あり','興味あり','面談予定','体験予定','体験済み','採用','見送り'],cust:['未対応','案内済み','返信あり','興味あり','来店予定','来店済み','見送り','配信停止']};
 const TYPE={job:'求人',cust:'無料初回'};
@@ -129,7 +129,7 @@ const WD=['日','月','火','水','木','金','土'];
 const STORES=['reactors','templates','dmlog','posts','metrics','errors','meta'];
 const DEFTAGS=['#歌舞伎町','#ホスト','#X8本店'];
 const S={reactors:[],templates:[],dmlog:[],posts:[],metrics:[],errors:[],meta:{}};
-const V={tab:'home',rf:{sns:'',mode:'job',q:'',st:'',quick:'',from:'',to:'',sort:'new'},bulk:false,sel:{},dmType:'job',dmSub:'targets',dmGrp:'new',dmSel:{},dmq:'',xSub:'compose',xf:'all',xq:'',draft:{text:'',sched:'',quoteUrl:'',quoteId:''},pats:[],cv:'month',cd:'',an:{g:'month',sns:'all',m:''},media:[],mediaUrls:[],tone:'丁寧',genre:'求人募集',qs:{stance:'共感',purpose:'job'},qurl:'',ld:{},offline:false,upd:false};
+const V={tab:'home',rf:{sns:'',mode:'job',q:'',st:'',quick:'',from:'',to:'',sort:'new'},bulk:false,sel:{},dmType:'job',dmSub:'targets',dmGrp:'new',dmSel:{},dmq:'',xSub:'compose',xf:'all',xq:'',draft:{text:'',sched:'',quoteUrl:'',quoteId:''},pats:[],cv:'month',cd:'',an:{g:'month',sns:'all',m:''},media:[],mediaUrls:[],tone:'丁寧',genre:'求人募集',qs:{stance:'共感',purpose:'job'},qurl:'',bz:{goal:'認知'},bzPats:[],ld:{},offline:false,upd:false};
 /* ===== ユーティリティ ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -396,6 +396,22 @@ const QG={
  cust:{b:['初めてのお店は不安だと思うけど、X8本店は初回無料でご案内しています。一人でも大丈夫です。','気になるなら、一度遊びに来てみてください。X8本店は初回無料です。','迷っているなら、まず体験してみるのが一番早い。X8本店は初回無料でご案内できます。'],c:['行けそうな日をDMで教えてください。','気軽にDMどうぞ。','お待ちしています。']}};
 function genQuote(){const st=V.qs.stance,pu=V.qs.purpose,tags=(S.meta.tags||DEFTAGS).join(' ');const o=[];let n=0;while(o.length<3&&n++<80){const t=pick(QG[st].o)+'\n'+pick(QG[st].k)+pick(QG[pu].b)+'\n'+pick(QG[pu].c)+'\n'+tags;if(!o.includes(t)&&tweetLen(t)<=280)o.push(t)}return o}
 const QURL=/https?:\/\/(?:www\.)?(?:x|twitter)\.com\/[^\s\/?]+\/status\/\d+/;
+const BZ={
+ aru:['出勤前の準備、思ったより時間かかる','ラスソンの日、朝から気合いが入る','オープン前のお店、意外と静か','営業終わりの朝ごはん、なぜか毎回おいしい','名前を覚えるのが急に得意になる','靴の減りが想像より早い','天気予報より自分の機嫌を気にしがち','「あとで連絡する」を本気で守る人は信頼される','閉店後の静けさが、一日で一番好き'],
+ ab:[['初回は一人で行く','友達と行く'],['昼に会う','夜に会う'],['返信が早い人','返信は遅いけど誠実な人'],['静かなお店','にぎやかなお店'],['朝までゆっくり','サクッと1時間'],['計画派','ノリ派']],
+ hon:['初めてのホストクラブ、不安なことは？\n①何を話せばいいか分からない\n②料金が心配\n③一人で入りづらい\nどれが一番近い？','夜の仕事を考えたとき、一番引っかかったことは？\n①未経験で不安\n②周りに言いづらい\n③続けられるか心配\nリプで教えてください','お店選びで一番大事なのは？\n①雰囲気\n②相談しやすさ\n③働き方の自由さ\nあなたはどれ？'],
+ l3:['夜の仕事を始める前に、確認したい3つ\n①お店の雰囲気\n②相談しやすいか\n③無理のない働き方\n最初は見学や体験で確かめるのが一番早い','初めてのホストクラブで、安心するポイント3つ\n①一人でも入りやすい\n②スタッフの対応が丁寧\n③分からないことを聞ける\n保存しておくと後で役立ちます','歌舞伎町で働く前に、決めておきたい3つ\n①何のために働くか\n②いつまでに何を達成するか\n③困ったとき誰に相談するか\n迷ったら、まず話を聞くだけでもOK'],
+ job:['夜の仕事、迷っている人へ。\n決める前に、まず雰囲気を見に来てください。\nX8本店は体験入店1時間・体入費5,000円。未経験でもOKです。\n気になる人はDMへ。','「向いてるか分からない」は、みんな同じです。\nだからこそ体験入店があります。X8本店は1時間・体入費5,000円。\n見るだけでも大丈夫。気軽にDMください。','未経験からでも、最初の1時間は体験で確かめられます。\nX8本店の体験入店は体入費5,000円。\n不安な点はDMで先に聞いてください。'],
+ cust:['初めてのホストクラブ、不安だよね。\nX8本店は初回無料でご案内できます。\n一人でも大丈夫。行けそうな日をDMで教えてください。','「行ってみたいけど勇気が出ない」\nそんな人は、まず初回無料で雰囲気を見てください。\nX8本店、一人でも歓迎です。','今夜どこ行こう、って迷っている人へ。\nX8本店は初回無料でご案内しています。\n気になったらDMでどうぞ。']};
+const BZTYPE={'認知':['aru','ab','hon','l3','aru','ab'],'求人':['job','l3','ab','hon','job'],'集客':['cust','hon','ab','aru','cust']};
+const BZCTA={'認知':'','求人':'夜の仕事が気になる人は、DMで気軽に相談を。','集客':'初回無料で遊べます。気になる人はDMへ。'};
+function mkBuzz(goal){const tags=(S.meta.tags||DEFTAGS).slice(0,2).join(' ');const types=BZTYPE[goal],out=[];let n=0;
+ while(out.length<5&&n++<120){const ty=pick(types);let t;
+  if(ty==='aru')t=pick(['ホストあるある','夜の街あるある','歌舞伎町あるある'])+'\n'+pick(BZ.aru)+'\n'+pick(['共感したらいいね','わかる人はリポスト','あなたのあるあるもリプで教えて']);
+  else if(ty==='ab'){const a=pick(BZ.ab);t='【どっち派？】\nA：'+a[0]+'\nB：'+a[1]+'\nリプで教えてください'}
+  else t=pick(BZ[ty]);
+  if(BZCTA[goal]&&!['job','cust'].includes(ty))t+='\n'+BZCTA[goal];t+='\n'+tags;
+  if(!out.includes(t)&&tweetLen(t)<=280)out.push(t)}return out}
 function genPats(g,tone){const o=[];let n=0;while(o.length<3&&n++<40){const t=mkPost(g,tone);if(!o.includes(t))o.push(t)}return o}
 function postState(p){if(p.status==='scheduled'&&p.sched&&p.sched<nowISO())return 'od';return p.status}
 const PSL={od:'未実行(期限超過)',scheduled:'予約中',posted:'投稿済み',failed:'失敗',draft:'下書き'},PSC={od:'r',scheduled:'',posted:'g',failed:'r',draft:'m'};
@@ -419,14 +435,20 @@ ${q?`<h2>引用コメントを自動作成</h2><div class="muted">リンクを�
  <label>立場</label><div class="seg">${[['共感','共感(肯定的)'],['反対','反対(否定的)']].map(x=>`<button class="${V.qs.stance===x[0]?'on':''}" data-a="qSet" data-k="stance" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
  <label>つなげる内容</label><div class="seg">${[['job','体験入店'],['cust','無料初回']].map(x=>`<button class="${V.qs.purpose===x[0]?'on':''}" data-a="qSet" data-k="purpose" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
  <button class="b o w s" data-a="qRegen">別の案を作る</button>${V.pats.map((p,i)=>`<div class="pre" style="margin-top:8px">${esc(p)}</div><div class="grid" style="margin-top:4px"><button class="b o s" data-a="copyPat" data-i="${i}">コピー</button><button class="b s" data-a="usePat" data-i="${i}">この案を使う</button></div>`).join('')}`:''}
- <label>${q?'引用コメント':'投稿文'}<span style="float:right" id="cnt" class="${n>280?'chip r':''}">${n} / 280</span></label>
+ ${q?'':`<h2>バズ狙い 1タップ作成</h2><div class="muted">反応を取りやすい型(あるある・二択・本音・保存したくなるリスト)で、5案を自動で作ります。</div>
+ <div class="seg" style="margin-top:8px">${['認知','求人','集客'].map(g=>`<button class="${V.bz.goal===g?'on':''}" data-a="bzSet" data-v="${g}">${{認知:'認知を広げる',求人:'求人',集客:'集客'}[g]}</button>`).join('')}</div>
+ <button class="b w big" data-a="bzGen">5案を作る</button>
+ <details style="margin-top:8px"><summary class="muted">伸ばすコツ(タップで開く)</summary><div class="pre" style="margin-top:6px">・1行目で引く(質問・あるある・数字)\n・短く、改行を多めに\n・リンクは入れない(外部リンク付きは伸びにくいと言われています)\n・投稿は昼12時台と夜20〜23時が狙い目\n・投稿後30分は、来たリプに返信する\n・画像つきは目に止まりやすい\n※インプレッション数は、アカウントの状況で大きく変わります。1万は保証できません。</div></details>
+ ${V.bzPats.map((p,i)=>`<div class="pre" style="margin-top:8px">${esc(p)}</div><div class="grid" style="margin-top:4px"><button class="b o s" data-a="bzCopy" data-i="${i}">コピー</button><button class="b s" data-a="bzUse" data-i="${i}">この案を使う</button></div>`).join('')}
+ ${V.bzPats.length?'<button class="b o w" style="margin-top:8px" data-a="bzQueue">この5案を12時・20時・22時に順番に予約</button>':''}`}
+<label>${q?'引用コメント':'投稿文'}<span style="float:right" id="cnt" class="${n>280?'chip r':''}">${n} / 280</span></label>
  <textarea id="cText" data-i="draft" data-k="text" placeholder="${q?'コメントを入力':'投稿文を入力'}">${esc(d.text)}</textarea>
  <div class="tabs" style="margin-top:6px">${tags.map(t=>`<button data-a="addTag" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<button data-a="tagMgr">＋管理</button></div>
  <div class="grid" style="margin-top:4px"><button class="b o s" data-a="ptSave">テンプレとして保存</button><button class="b o s" data-a="ptPick">保存テンプレから挿入${pt.length?'('+pt.length+')':''}</button></div>
  <h2>プレビュー</h2><div id="prev">${prevHtml(q)}</div>
  ${q?'':`<h2>画像・動画(複数可)</h2><input id="mediaIn" type="file" accept="image/*,video/*" multiple data-i="media"><div class="muted" style="margin-top:4px">${V.media.length?V.media.length+'件選択中(画像は最大4枚まで)':'端末から選び、共有シート経由でXアプリに渡します。'}</div>${V.media.length?`<div class="grid" style="margin-top:6px"><button class="b o s" data-a="mediaClr">選択をクリア</button><button class="b s" data-a="shareMedia">画像つきで共有</button></div>`:''}`}
  <h2>予約日時</h2><input id="cSched" type="datetime-local" value="${esc(d.sched)}" data-i="draft" data-k="sched">
- <div class="tabs" style="margin-top:8px"><button data-a="qs" data-v="t20">今日20:00</button><button data-a="qs" data-v="n12">明日12:00</button><button data-a="qs" data-v="n20">明日20:00</button></div>
+ <div class="tabs" style="margin-top:8px"><button data-a="qs" data-v="t20">今日20:00</button><button data-a="qs" data-v="t22">今日22:00</button><button data-a="qs" data-v="n12">明日12:00</button><button data-a="qs" data-v="n20">明日20:00</button><button data-a="qs" data-v="n22">明日22:00</button></div>
  <button class="b w big" style="margin-top:10px" data-a="xNow" data-q="${q?1:0}">今すぐXで投稿</button>
  <div class="grid" style="margin-top:8px"><button class="b o" data-a="xSched" data-q="${q?1:0}">予約に保存</button><button class="b o" data-a="xDraft" data-q="${q?1:0}">下書き保存</button></div>
  <button class="b o w s" style="margin-top:8px" data-a="xRecord" data-q="${q?1:0}">投稿済みとして記録</button>
@@ -591,6 +613,13 @@ const A={
  ptUse(t){V.draft.text=byId(S.meta.ptpl,t.dataset.id).text;closeSheet();render()},
  async ptDel(t){await setMeta('ptpl',S.meta.ptpl.filter(p=>p.id!==t.dataset.id));A.ptPick()},
  qSrcSel(t){},
+ bzSet(t){V.bz.goal=t.dataset.v;V.bzPats=mkBuzz(V.bz.goal);render()},
+ bzGen(){V.bzPats=mkBuzz(V.bz.goal);render();toast('5案を作りました')},
+ bzCopy(t){copyText(V.bzPats[+t.dataset.i])},
+ bzUse(t){V.draft.text=V.bzPats[+t.dataset.i];V.bzPats=[];render();scrollTo(0,0);toast('編集して、予約か投稿してください')},
+ async bzQueue(){const slots=['12:00','20:00','22:00'];const now=nowISO(),taken=new Set(S.posts.filter(p=>p.sched).map(p=>p.sched));const t0=new Date();let idx=0,n=0;
+  for(const text of V.bzPats){for(;;){const day=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+Math.floor(idx/slots.length));const iso=dstr(day)+'T'+slots[idx%slots.length];idx++;if(iso<=now||taken.has(iso))continue;taken.add(iso);const o={id:uid(),kind:'normal',text,sched:iso,status:'scheduled',at:now};S.posts.push(o);await save('posts',o);n++;break}}
+  oplog('バズ狙い予約 '+n+'件');V.bzPats=[];V.xSub='list';V.xf='scheduled';render();toast(n+'件を予約しました')},
  qAdd(){const l=S.meta.last||{};sheet(`<h2>かんたん登録</h2><div class="muted">ユーザー名、またはプロフィールのURLを貼り付けてください(1行に1人・複数OK)。URLならSNSも自動で判定します。</div>
   <button class="b w big" style="margin-top:8px" data-a="qaPaste">クリップボードから貼り付け</button>
   <textarea id="qa_text" style="min-height:110px;margin-top:8px" placeholder="例)\n@taro123\nhttps://www.tiktok.com/@hana"></textarea>
