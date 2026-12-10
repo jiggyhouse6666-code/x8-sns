@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>X8 SNS AUTOMATION</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="X8 SNS">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-startup-image" href="icons/splash-1170x2532.png" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)">
+<link rel="apple-touch-startup-image" href="icons/splash-1179x2556.png" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)">
+<link rel="apple-touch-startup-image" href="icons/splash-1284x2778.png" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3)">
+<link rel="apple-touch-startup-image" href="icons/splash-1290x2796.png" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)">
+<link rel="apple-touch-startup-image" href="icons/splash-1125x2436.png" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3)">
+<style>
+:root{--bk:#0a0a0a;--bk2:#161616;--bk3:#262626;--gd:#d4af37;--gd2:#8f7620;--wh:#fff;--gy:#9a9a9a;--rd:#ff5a5f;--gn:#3dd68c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bk);color:var(--wh);font:16px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{padding-top:env(safe-area-inset-top)}
+header{position:sticky;top:0;z-index:5;background:var(--bk);border-bottom:1px solid var(--gd2);display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+header b{color:var(--gd);letter-spacing:.12em;font-size:15px}
+header small{display:block;color:var(--gy);font-size:10px;letter-spacing:.2em}
+#main{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:#0d0d0d;border-top:1px solid var(--gd2);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--gy);padding:9px 0 7px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;min-height:54px}
+nav button i{font-style:normal;font-size:20px;line-height:1}
+nav button.on{color:var(--gd)}
+nav button u{position:absolute;top:4px;left:56%;background:var(--rd);color:#fff;font-size:10px;text-decoration:none;border-radius:99px;min-width:17px;height:17px;line-height:17px;padding:0 4px;font-style:normal}
+h2{font-size:13px;color:var(--gd);letter-spacing:.15em;margin:20px 0 8px;font-weight:700}
+h2:first-child{margin-top:4px}
+.card{background:var(--bk2);border:1px solid var(--bk3);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.gold{border-color:var(--gd2)}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.stat{background:var(--bk2);border:1px solid var(--bk3);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:26px;color:var(--gd);line-height:1.15}
+.stat span{font-size:11px;color:var(--gy)}
+.tap{cursor:pointer}.tap:active{border-color:var(--gd)}
+.chip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--gd2);color:var(--gd);white-space:nowrap;background:none;font-family:inherit}
+.chip.r{border-color:var(--rd);color:var(--rd)}.chip.g{border-color:var(--gn);color:var(--gn)}.chip.m{border-color:#555;color:var(--gy)}
+button.chip{padding:6px 12px;font-size:13px}
+button.b,a.b{display:inline-block;background:var(--gd);color:#000;border:0;border-radius:12px;padding:14px 16px;font-weight:700;font-size:15px;text-align:center;text-decoration:none;min-height:48px;font-family:inherit}
+button.b.o{background:none;border:1px solid var(--gd2);color:var(--gd)}
+button.b.d{background:none;border:1px solid var(--rd);color:var(--rd)}
+button.b.s{padding:7px 12px;font-size:13px;min-height:36px}
+button.b.w{width:100%}
+button.b.big{min-height:58px;font-size:17px}
+button:disabled{opacity:.4}
+input,select,textarea{width:100%;background:#000;color:#fff;border:1px solid #333;border-radius:12px;padding:12px;font:inherit;font-size:16px}
+textarea{min-height:120px;resize:vertical}
+label{display:block;font-size:12px;color:var(--gy);margin:10px 0 4px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.tabs button{flex:none;background:var(--bk2);border:1px solid var(--bk3);color:var(--gy);border-radius:99px;padding:9px 16px;font-size:14px;font-family:inherit}
+.tabs button.on{background:var(--gd);color:#000;border-color:var(--gd);font-weight:700}
+.seg{display:flex;background:var(--bk2);border:1px solid var(--gd2);border-radius:14px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;background:none;border:0;color:var(--gy);padding:11px 0;border-radius:11px;font-size:15px;font-weight:700;font-family:inherit}
+.seg button.on{background:var(--gd);color:#000}
+.muted{color:var(--gy);font-size:12px}
+.warn{background:#2a1f00;border:1px solid var(--gd);border-radius:14px;padding:11px 13px;margin-bottom:10px;font-size:13px}
+.err{background:#2a0a0a;border-color:var(--rd)}
+.item{padding:11px 0;border-bottom:1px solid var(--bk3)}.item:last-child{border:0}
+.pre{white-space:pre-wrap;word-break:break-word;background:#000;border:1px solid #333;border-radius:12px;padding:10px;font-size:14px}
+.bar{height:8px;background:#222;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gd)}
+.tw{background:#000;border:1px solid #333;border-radius:14px;padding:12px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--gd);color:#000;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.imgs{display:grid;gap:3px;margin-top:6px;border-radius:12px;overflow:hidden}.imgs.n1{grid-template-columns:1fr}.imgs.n2,.imgs.n3,.imgs.n4{grid-template-columns:1fr 1fr}.imgs img{width:100%;height:110px;object-fit:cover}
+.qb{border:1px solid #333;border-radius:12px;padding:8px;margin-top:6px;word-break:break-all}
+#sheet{position:fixed;inset:0;z-index:20;display:none}
+#sheet.on{display:block}
+#sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.72)}
+#sheet .pan{position:absolute;left:0;right:0;bottom:0;max-height:94%;overflow:auto;background:var(--bk2);border-top:2px solid var(--gd);border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+#lock,#boot{position:fixed;inset:0;z-index:50;background:var(--bk);display:flex;flex-direction:column;justify-content:center;padding:30px;gap:10px}
+#boot{z-index:70;align-items:center;text-align:center}
+#boot b{font-size:54px;color:var(--gd);letter-spacing:.1em}
+#lock h1{color:var(--gd);letter-spacing:.2em;text-align:center;font-size:22px;margin:0}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gd);color:#000;padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:80;display:none;max-width:92%;text-align:center}
+#toast.e{background:var(--rd);color:#fff}
+.bulk{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:7;background:#1d1d1d;border:1px solid var(--gd);border-radius:16px;padding:8px;display:flex;gap:6px;overflow-x:auto}
+.bulk button{flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal div{padding:6px 0;border-radius:10px;font-size:14px;background:var(--bk2);min-height:48px}
+.cal .h{background:none;min-height:0;color:var(--gy);font-size:11px;padding:2px}
+.cal .on{border:1px solid var(--gd)}.cal .td{color:var(--gd);font-weight:700}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 1px}
+.tbl{overflow-x:auto}.tbl table{border-collapse:collapse;font-size:13px;min-width:100%}.tbl th,.tbl td{padding:8px 9px;border-bottom:1px solid var(--bk3);white-space:nowrap;text-align:right}.tbl th{color:var(--gd);font-weight:600}.tbl td:first-child,.tbl th:first-child{text-align:left;position:sticky;left:0;background:var(--bk2)}
+.nb{position:sticky;top:50px;z-index:4;background:var(--gd);color:#000;font-size:12px;text-align:center;padding:5px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="boot"><b>X8</b><div class="muted" style="letter-spacing:.3em">SNS AUTOMATION</div><div class="muted">読み込み中…</div></div>
+<div id="lock" style="display:none"></div>
+<header><div><b>X8 SNS AUTOMATION</b><small>SNS MANAGEMENT SYSTEM</small></div><button class="b o s" data-a="settings">設定</button></header>
+<div id="nb"></div>
+<div id="main"></div>
+<nav id="nav">
+<button data-a="tab" data-v="home"><i>⌂</i>ホーム</button>
+<button data-a="tab" data-v="react"><i>♥</i>反応者</button>
+<button data-a="tab" data-v="dm"><i>✉</i>DM管理</button>
+<button data-a="tab" data-v="x"><i>✎</i>X投稿</button>
+<button data-a="tab" data-v="ana"><i>▤</i>分析</button>
+</nav>
+<div id="sheet"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ===== 定数 ===== */
+const APP_VER='2.0.0',SCHEMA=2;
+const SNS=['TikTok','X','Instagram'];
+const ST={job:['未対応','案内済み','返信あり','興味あり','面談予定','体験予定','体験済み','採用','見送り'],cust:['未対応','案内済み','返信あり','興味あり','来店予定','来店済み','見送り','配信停止']};
+const TYPE={job:'求人',cust:'無料初回'};
+const JOBTAG=['体験入店希望','未経験','経験者'];
+const PLAN={job:['面談予定','体験予定'],cust:['来店予定']};
+const HOPE={job:['興味あり','面談予定','体験予定'],cust:['興味あり','来店予定']};
+const NOTGUIDED=['未対応','見送り','配信停止'];
+const WD=['日','月','火','水','木','金','土'];
+const STORES=['reactors','templates','dmlog','posts','metrics','errors','meta'];
+const DEFTAGS=['#歌舞伎町','#ホスト','#X8本店'];
+const S={reactors:[],templates:[],dmlog:[],posts:[],metrics:[],errors:[],meta:{}};
+const V={tab:'home',rf:{sns:'',mode:'job',q:'',st:'',quick:'',from:'',to:'',sort:'new'},bulk:false,sel:{},dmType:'job',dmSub:'targets',dmGrp:'new',dmSel:{},dmq:'',xSub:'compose',xf:'all',xq:'',draft:{text:'',sched:'',quoteUrl:'',quoteId:''},pats:[],cv:'month',cd:'',an:{g:'month',sns:'all',m:''},media:[],mediaUrls:[],tone:'丁寧',genre:'求人募集',ld:{},offline:false,upd:false};
+/* ===== ユーティリティ ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escL=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const p2=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const nowISO=()=>{const d=new Date();return dstr(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
+const today=()=>dstr(new Date());
+const fmt=s=>s?s.slice(5,10).replace('-','/')+' '+(s.slice(11,16)||''):'-';
+const pct=(a,b)=>b>0?(Math.round(a/b*1000)/10)+'%':'0%';
+const uniq=a=>[...new Set(a)];
+V.cd=today();V.an.m=today().slice(0,7);
+function toast(m,err){const t=$('#toast');t.textContent=m;t.className=err?'e':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',err?3600:2200)}
+/* ===== IndexedDB(Ver.1と同じ構造・同じDB名) ===== */
+let idb;
+const DB={
+ open(){return new Promise((res,rej)=>{const r=indexedDB.open('x8sns',1);r.onupgradeneeded=()=>{STORES.forEach(s=>{if(!r.result.objectStoreNames.contains(s))r.result.createObjectStore(s,{keyPath:'id'})})};r.onsuccess=()=>{idb=r.result;res()};r.onerror=()=>rej(r.error)})},
+ all(s){return new Promise((res,rej)=>{const q=idb.transaction(s).objectStore(s).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ tx(s,fn){return new Promise((res,rej)=>{const t=idb.transaction(s,'readwrite');fn(t.objectStore(s));t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
+ put(s,o){return DB.tx(s,st=>st.put(o))},del(s,id){return DB.tx(s,st=>st.delete(id))},clear(s){return DB.tx(s,st=>st.clear())}
+};
+async function load(){for(const s of STORES){const a=await DB.all(s);if(s==='meta'){S.meta={};a.forEach(x=>S.meta[x.id]=x.v)}else S[s]=a}}
+const save=(s,o)=>DB.put(s,o).catch(e=>{logErr('save '+s,e);toast('保存に失敗しました: '+e.message,1)});
+const setMeta=(k,v)=>{S.meta[k]=v;return DB.put('meta',{id:k,v}).catch(e=>logErr('meta',e))};
+function logErr(where,e){const o={id:uid(),at:nowISO(),where,msg:String(e&&e.message||e)};S.errors.unshift(o);S.errors=S.errors.slice(0,200);try{DB.put('errors',o)}catch(_){}}
+function oplog(t){const a=(S.meta.oplog||[]).slice(0,299);a.unshift({at:nowISO(),t});return setMeta('oplog',a)}
+window.addEventListener('error',e=>logErr('window',e.message));
+window.addEventListener('unhandledrejection',e=>logErr('promise',e.reason));
+/* ===== 認証 ===== */
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+async function hashPw(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:150000,hash:'SHA-256'},k,256))}
+function lockUI(){
+ const el=$('#lock'),set=!S.meta.auth;el.style.display='flex';
+ if(!(window.crypto&&crypto.subtle)){el.innerHTML='<h1>X8</h1><p class="muted" style="text-align:center">https(安全な接続)で開いてください。</p>';return}
+ el.innerHTML=`<h1>X8 SNS AUTOMATION</h1><p class="muted" style="text-align:center">${set?'はじめに、このアプリのパスワードを設定してください(6文字以上)。<br>端末内にハッシュ化して保存します。':'パスワードを入力'}</p><input id="pw" type="password" autocomplete="${set?'new-password':'current-password'}" placeholder="パスワード">${set?'<input id="pw2" type="password" placeholder="もう一度入力">':''}<button class="b w" id="pwgo">${set?'設定して開始':'ロック解除'}</button><p id="pwe" class="muted" style="color:var(--rd);text-align:center"></p><p class="muted" style="text-align:center">Ver ${APP_VER}</p>`;
+ const go=async()=>{
+  const pw=$('#pw').value,e=$('#pwe');
+  if(set){if(pw.length<6)return e.textContent='6文字以上にしてください';if(pw!==$('#pw2').value)return e.textContent='確認用が一致しません';
+   const salt=b64(crypto.getRandomValues(new Uint8Array(16)));await setMeta('auth',{salt,hash:await hashPw(pw,salt)});oplog('パスワード設定');unlock()}
+  else{const a=S.meta.auth;if(await hashPw(pw,a.salt)===a.hash){oplog('ログイン');unlock()}else{e.textContent='パスワードが違います'}}};
+ $('#pwgo').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter'&&!set)go()};
+}
+function unlock(){try{sessionStorage.setItem('x8ok','1')}catch(_){}$('#lock').style.display='none';render();if(overdue().length)toast('⚠ 予約時刻を過ぎた投稿があります',1)}
+/* ===== テンプレート(初期) ===== */
+const SEEDS=[
+ {seed:'job_inexp',type:'job',phase:'first',cat:'未経験者向け求人',name:'未経験者向け求人',body:'{name}さん、はじめまして。X8本店です。\n投稿を見てくださりありがとうございます。\n未経験の方も歓迎しています。先輩スタッフがサポートしますので、まずはお話だけでも大丈夫です。\nご興味があれば、お気軽にご返信ください。\n※不要な場合は「停止」とご返信ください。'},
+ {seed:'job_exp',type:'job',phase:'first',cat:'経験者向け求人',name:'経験者向け求人',body:'{name}さん、はじめまして。X8本店です。\n投稿を見てくださりありがとうございます。\nこれまでのご経験を活かせる環境を用意しています。条件面のご相談もお受けします。\nご興味があれば、お気軽にご返信ください。\n※不要な場合は「停止」とご返信ください。'},
+ {seed:'job_taiken',type:'job',phase:'first',cat:'体験入店案内',name:'体験入店案内',legacy:'体験入店ご案内',body:'{name}さん、はじめまして。X8本店です。\n投稿を見てくださりありがとうございます。\n体験入店のご案内をさせていただけます。\nご興味があれば、お気軽にご返信ください。\n※不要な場合は「停止」とご返信ください。'},
+ {seed:'cust_free',type:'cust',phase:'first',cat:'無料初回案内',name:'無料初回案内',legacy:'無料初回ご案内',body:'{name}さん、はじめまして。X8本店です。\n投稿を見てくださりありがとうございます。\n初めての方向けに、無料初回のご案内をしています。\nご興味があれば、お気軽にご返信ください。\n※不要な場合は「停止」とご返信ください。'},
+ {seed:'job_event',type:'job',phase:'first',cat:'イベント案内',name:'【求人】イベント案内',body:'{name}さん、X8本店です。\n(日時・内容を入力)のイベントを開催します。雰囲気を見たい方の見学・体験も歓迎です。\nご興味があればご返信ください。\n※不要な場合は「停止」とご返信ください。'},
+ {seed:'cust_event',type:'cust',phase:'first',cat:'イベント案内',name:'【無料初回】イベント案内',body:'{name}さん、X8本店です。\n(日時・内容を入力)のイベントを開催します。初めての方も歓迎です。\nご興味があればご返信ください。\n※不要な場合は「停止」とご返信ください。'},
+ {seed:'job_re',type:'job',phase:'re',cat:'再アプローチ',name:'【求人】再アプローチ',body:'{name}さん、先日ご連絡したX8本店です。\n体験入店について、ご検討はいかがでしょうか。質問だけでもお気軽にどうぞ。\n※不要な場合は「停止」とご返信ください。'},
+ {seed:'cust_re',type:'cust',phase:'re',cat:'再アプローチ',name:'【無料初回】再アプローチ',body:'{name}さん、先日ご連絡したX8本店です。\n無料初回について、ご都合はいかがでしょうか。質問だけでもお気軽にどうぞ。\n※不要な場合は「停止」とご返信ください。'},
+ {seed:'job_reply',type:'job',phase:'reply',cat:'返信用',name:'体験入店・返信用',body:'ご返信ありがとうございます！\n体験入店のご希望日や、気になる点があれば教えてください。担当よりご案内します。',legacy:'体験入店・返信用'},
+ {seed:'cust_reply',type:'cust',phase:'reply',cat:'返信用',name:'無料初回・返信用',body:'ご返信ありがとうございます！\nご来店希望の日時を教えてください。空き状況をご案内します。',legacy:'無料初回・返信用'}];
+async function seedTemplates(){let n=0;for(const s of SEEDS){let ex=S.templates.find(t=>t.seed===s.seed)||(s.legacy&&S.templates.find(t=>t.name===s.legacy&&t.type===s.type));
+ if(ex){if(!ex.seed||!ex.cat){ex.seed=s.seed;ex.cat=ex.cat||s.cat;await save('templates',ex)}continue}
+ const o={id:uid(),type:s.type,phase:s.phase,cat:s.cat,name:s.name,body:s.body,seed:s.seed};S.templates.push(o);await save('templates',o);n++}return n}
+/* ===== データ移行(Ver.1→2) ===== */
+async function migrate(){
+ if((S.meta.schema||1)>=SCHEMA){await seedTemplates();return}
+ if(S.reactors.length||S.dmlog.length||S.posts.length){await snapshot('Ver.2.0移行前の自動保存')}
+ for(const r of S.reactors){let ch=false;if(!r.hist){r.hist=r.status&&r.status!=='未対応'?[{at:r.lastAt||r.at||nowISO(),st:r.status}]:[];ch=true}if(r.tag==null){r.tag='';ch=true}if(ch)await save('reactors',r)}
+ for(const t of S.templates){if(!t.cat){t.cat=t.phase==='reply'?'返信用':t.type==='job'?'体験入店案内':'無料初回案内';await save('templates',t)}}
+ await seedTemplates();await setMeta('schema',SCHEMA);await oplog('Ver.'+APP_VER+'へデータ移行')}
+/* ===== 共通ロジック ===== */
+const normUser=u=>String(u||'').trim().replace(/^@+/,'');
+const optKey=(sns,u)=>sns+'|'+normUser(u).toLowerCase();
+const isOpt=r=>!!(S.meta.opt||{})[optKey(r.sns,r.user)];
+const rKey=r=>r.type+'|'+r.sns+'|'+normUser(r.user).toLowerCase();
+const profUrl=r=>r.url||({TikTok:'https://www.tiktok.com/@',X:'https://x.com/',Instagram:'https://www.instagram.com/'}[r.sns]+normUser(r.user));
+const byId=(a,id)=>a.find(x=>x.id===id);
+const chipSt=s=>`<span class="chip ${['体験済み','採用','来店済み'].includes(s)?'g':['未対応'].includes(s)?'m':['見送り','配信停止'].includes(s)?'r':''}">${esc(s)}</span>`;
+function refreshLd(){V.ld={};S.dmlog.forEach(d=>{if(!V.ld[d.key]||d.at>V.ld[d.key])V.ld[d.key]=d.at})}
+const daysAgo=iso=>iso?(Date.now()-new Date(iso).getTime())/864e5:0;
+const replyNeed=r=>r.status==='返信あり'&&!isOpt(r)&&(!r.respondedAt||r.respondedAt<(r.replyAt||''));
+const needRe=r=>r.status==='案内済み'&&!isOpt(r)&&V.ld[rKey(r)]&&daysAgo(V.ld[rKey(r)])>=3;
+function quickOk(r,q){switch(q){case 'new':return r.status==='未対応'&&!r.guided&&!isOpt(r);case 'guided':return !!r.guided;case 'reply':return replyNeed(r);case 'plan':return PLAN[r.type].includes(r.status);case 're':return !!needRe(r);case 'opt':return isOpt(r)||r.status==='配信停止';default:return true}}
+const cnt=(mode,q)=>S.reactors.filter(r=>r.type===mode&&quickOk(r,q)).length;
+function setSt(r,st){if(r.status===st)return;r.status=st;r.lastAt=nowISO();(r.hist=r.hist||[]).push({at:nowISO(),st});if(!NOTGUIDED.includes(st))r.guided=true;if(st==='未対応')r.guided=false;if(st==='返信あり'){r.replyAt=nowISO();r.respondedAt=''}if(st==='配信停止')addOpt(r)}
+function addOpt(r){const o=Object.assign({},S.meta.opt||{});o[optKey(r.sns,r.user)]={at:nowISO(),sns:r.sns,user:r.user};setMeta('opt',o);oplog('配信停止登録 '+r.sns+' @'+r.user)}
+function reachedAt(r,sts){const h=(r.hist||[]).find(x=>sts.includes(x.st));if(h)return h.at;return sts.includes(r.status)?(r.lastAt||r.at||''):''}
+function openUrl(u){const w=window.open(u,'_blank');if(!w)location.href=u}
+async function copyText(t,quiet){try{await navigator.clipboard.writeText(t);if(!quiet)toast('コピーしました')}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');if(!quiet)toast('コピーしました')}catch(_){toast('コピーできませんでした',1)}a.remove()}}
+async function dl(name,text,mime){
+ const blob=new Blob([text],{type:mime});
+ try{const f=new File([blob],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return true}}catch(e){if(e&&e.name==='AbortError')return false}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true}
+const csvCell=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function parseCSV(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.some(x=>x!==''))rows.push(r);r=[]}else c+=ch}r.push(c);if(r.some(x=>x!==''))rows.push(r);return rows}
+function sheet(h){const s=$('#sheet');s.innerHTML='<div class="bd" data-a="close"></div><div class="pan">'+h+'</div>';s.classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#sheet').innerHTML=''}
+function ask(msg,ok,fn,word){V.askFn=fn;V.askWord=word||'';sheet(`<h2>確認</h2><div style="margin:8px 0 12px;white-space:pre-wrap">${esc(msg)}</div>${word?`<input id="askw" placeholder="「${esc(word)}」と入力">`:''}<div class="grid" style="margin-top:12px"><button class="b o" data-a="close">キャンセル</button><button class="b d" data-a="askOk">${esc(ok)}</button></div>`)}
+const val=id=>{const e=$('#'+id);return e?e.value:''};
+function tweetLen(t){let n=0;t=t.replace(/https?:\/\/\S+/g,()=>{n+=23;return ''});for(const ch of t)n+=ch.charCodeAt(0)>255?2:1;return n}
+const empty=(msg,btn)=>`<div style="padding:18px 6px;text-align:center" class="muted">${msg}${btn||''}</div>`;
+/* ===== 描画 ===== */
+function overdue(){const n=nowISO();return S.posts.filter(p=>p.status==='scheduled'&&p.sched&&p.sched<n)}
+function render(){
+ refreshLd();
+ document.querySelectorAll('#nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===V.tab);const u=b.querySelector('u');if(u)u.remove()});
+ const badge=(v,n)=>{if(!n)return;const b=document.querySelector(`#nav [data-v=${v}]`);b.insertAdjacentHTML('beforeend','<u>'+(n>99?'99+':n)+'</u>')};
+ badge('react',S.reactors.filter(r=>replyNeed(r)||quickOk(r,'new')).length);badge('x',overdue().length);
+ $('#nb').innerHTML=V.offline?'<div class="nb">オフラインです(保存済みデータは使えます。SNS・Xを開くには通信が必要)</div>':V.upd?'<div class="nb" data-a="reload">新バージョンがあります。タップで更新</div>':'';
+ const m=$('#main');
+ try{m.innerHTML=({home:vHome,react:vReact,dm:vDm,x:vX,ana:vAna})[V.tab]()}catch(e){logErr('render '+V.tab,e);m.innerHTML='<div class="warn err">画面の表示でエラーが発生しました。設定→エラーログを確認してください。<br>'+esc(e.message)+'</div>'}
+}
+/* --- ホーム --- */
+function vHome(){
+ const t=today(),now=nowISO(),od=overdue();
+ const todayDm=uniq(S.dmlog.filter(d=>d.at.slice(0,10)===t).map(d=>d.key)).length;
+ const todayRep=uniq(S.dmlog.filter(d=>d.reply&&(d.replyAt||d.at).slice(0,10)===t).map(d=>d.key)).length;
+ const postedToday=S.posts.filter(p=>p.status==='posted'&&(p.postedAt||'').slice(0,10)===t).length+S.metrics.filter(m=>m.date===t&&m.sns==='X').reduce((a,m)=>a+(+m.posts||0),0);
+ const sched=S.posts.filter(p=>p.status==='scheduled'&&p.sched>=now),failed=S.posts.filter(p=>p.status==='failed').length;
+ const next=sched.map(p=>p.sched).sort()[0];
+ const lb=S.meta.lastBackup,bkOld=!lb||daysAgo(lb)>7;
+ const newAll=cnt('job','new')+cnt('cust','new'),hopeJ=S.reactors.filter(r=>r.type==='job'&&HOPE.job.includes(r.status)).length,hopeC=S.reactors.filter(r=>r.type==='cust'&&HOPE.cust.includes(r.status)).length;
+ const pair=(label,q)=>{const a=cnt('job',q),b=cnt('cust',q);return `<div class="item row"><span style="${a+b?'':'color:var(--gy)'}">${label}</span><span style="display:flex;gap:6px"><button class="chip ${a?'':'m'}" data-a="go" data-tab="react" data-mode="job" data-quick="${q}">求人 ${a}</button><button class="chip ${b?'':'m'}" data-a="go" data-tab="react" data-mode="cust" data-quick="${q}">無料初回 ${b}</button></span></div>`};
+ const tile=(n,l,attr)=>`<div class="stat tap" data-a="go" ${attr}><b>${n}</b><span>${l}</span></div>`;
+ return `${od.length?`<div class="warn err"><b>⚠ 予約時刻を過ぎた投稿 ${od.length}件</b><br><span class="muted">APIが未接続のため自動投稿されていません。手動で投稿してください。</span><br><button class="b s" style="margin-top:8px" data-a="go" data-tab="x" data-sub="list" data-xf="overdue">今すぐ確認する</button></div>`:''}
+ ${bkOld?`<div class="warn">⚠ ${lb?'最後のバックアップから'+Math.floor(daysAgo(lb))+'日経過しています。':'まだバックアップがありません。'}Safariのデータ削除で端末内データは消えます。<br><button class="b s" style="margin-top:8px" data-a="bkJson">ワンタップでバックアップ</button></div>`:''}
+ <div class="grid" style="margin-bottom:10px"><button class="b big" data-a="go" data-tab="dm" data-mode="job" data-grp="new">求人DM<br><small>未案内 ${cnt('job','new')}人</small></button><button class="b big" data-a="go" data-tab="dm" data-mode="cust" data-grp="new">無料初回DM<br><small>未案内 ${cnt('cust','new')}人</small></button></div>
+ <h2>対応が必要な項目</h2><div class="card gold">
+ <div class="item row"><span>予約時刻を過ぎた投稿</span><button class="chip ${od.length?'r':'m'}" data-a="go" data-tab="x" data-sub="list" data-xf="overdue">${od.length}件</button></div>
+ ${pair('返信が来たユーザー(未対応)','reply')}${pair('未対応の反応者','new')}${pair('体験・来店予定','plan')}${pair('再アプローチ対象(3日以上返信なし)','re')}
+ <div class="item row"><span>バックアップ期限</span><span class="chip ${bkOld?'r':'g'}">${bkOld?'期限切れ':'OK '+(lb||'').slice(5,10).replace('-','/')}</span></div>
+ <div class="item row"><span>SNS連携エラー</span><span class="chip ${S.errors.length?'r':'g'}" data-a="settings">${S.errors.length?S.errors.length+'件(ログ)':'なし(API未接続・手動運用)'}</span></div></div>
+ <h2>本日のSNS実績</h2><div class="grid g3">
+ ${tile(S.reactors.filter(r=>(r.at||'').slice(0,10)===t).length,'反応者数','data-tab="react" data-mode="job" data-today="1"')}
+ ${tile(newAll,'未対応(全体)','data-tab="react" data-mode="job" data-quick="new"')}
+ ${tile(todayDm,'案内済み','data-tab="dm" data-sub="hist" data-mode="job"')}
+ ${tile(todayRep,'返信人数','data-tab="react" data-mode="job" data-quick="reply"')}
+ ${tile(hopeJ,'体験入店見込み','data-tab="react" data-mode="job" data-quick="plan"')}
+ ${tile(hopeC,'無料初回見込み','data-tab="react" data-mode="cust" data-quick="plan"')}</div>
+ <h2>X投稿状況</h2><div class="grid g3">
+ ${tile(postedToday,'本日の投稿数','data-tab="x" data-sub="list" data-xf="posted"')}
+ ${tile(sched.length,'予約投稿数','data-tab="x" data-sub="list" data-xf="scheduled"')}
+ ${tile(od.length,'投稿待ち(期限超過)','data-tab="x" data-sub="list" data-xf="overdue"')}
+ ${tile(failed,'投稿失敗','data-tab="x" data-sub="list" data-xf="failed"')}
+ <div class="stat tap" style="grid-column:span 2" data-a="go" data-tab="x" data-sub="cal"><b style="font-size:20px">${next?fmt(next):'なし'}</b><span>次回投稿予定時刻(自動投稿は未接続・手動)</span></div></div>
+ <h2>SNS連携状況</h2><div class="card">${SNS.map(s=>`<div class="item row"><b>${s}</b><span class="chip m">API未接続 / 手動運用</span></div>`).join('')}</div>`}
+/* --- 反応者 --- */
+function filtReact(){const f=V.rf,q=f.q.toLowerCase();
+ let L=S.reactors.filter(r=>r.type===f.mode&&(!f.sns||r.sns===f.sns)&&(!f.st||r.status===f.st)&&quickOk(r,f.quick)&&(!q||r.user.toLowerCase().includes(q)||(r.post||'').toLowerCase().includes(q)||(r.note||'').toLowerCase().includes(q))&&(!f.from||(r.at||'').slice(0,10)>=f.from)&&(!f.to||(r.at||'').slice(0,10)<=f.to));
+ const so={new:(a,b)=>(b.at||'').localeCompare(a.at||''),old:(a,b)=>(a.at||'').localeCompare(b.at||''),name:(a,b)=>a.user.localeCompare(b.user),st:(a,b)=>ST[f.mode].indexOf(a.status)-ST[f.mode].indexOf(b.status)}[f.sort];
+ return L.sort(so)}
+function reactRow(r){const dm=S.dmlog.filter(d=>d.key===rKey(r)).length;const sel=V.sel[r.id];
+ return `<div class="item" data-a="${V.bulk?'rSel':'rEdit'}" data-id="${r.id}"><div class="row"><b>${V.bulk?(sel?'☑ ':'☐ '):''}${esc(r.sns)} @${esc(r.user)}</b><span style="display:flex;gap:6px;align-items:center">${chipSt(r.status)}${V.bulk?'':`<button class="b s" data-a="dm1" data-id="${r.id}">DM</button>`}</span></div><div class="muted">${r.tag?esc(r.tag)+' / ':''}登録 ${fmt(r.at)} / 案内${dm}回${replyNeed(r)?' / <span style="color:var(--gd)">返信対応待ち</span>':''}${needRe(r)?' / <span style="color:var(--gd)">再アプローチ</span>':''}${isOpt(r)?' / <span style="color:var(--rd)">配信停止</span>':''}${r.post?' / '+esc(r.post.slice(0,20)):''}</div></div>`}
+function reactList(){const L=filtReact();
+ return L.length?L.slice(0,300).map(reactRow).join('')+(L.length>300?'<div class="muted" style="padding:8px">先頭300件を表示。検索で絞り込んでください。</div>':''):empty('該当する反応者がいません。',`<br><button class="b s" style="margin-top:10px" data-a="rAdd">＋ 反応者を登録</button> <button class="b o s" style="margin-top:10px" data-a="rImp">CSV取込</button>`)}
+function vReact(){const f=V.rf,m=f.mode;
+ const quick=[['','すべて'],['new','未対応'],['guided','案内済み'],['reply','返信あり'],['plan','予定'],['re','再アプローチ'],['opt','配信停止']];
+ const n=filtReact().length,ns=Object.keys(V.sel).filter(k=>V.sel[k]).length;
+ return `<div class="seg">${['job','cust'].map(t=>`<button class="${m===t?'on':''}" data-a="rf" data-k="mode" data-v="${t}">${TYPE[t]}</button>`).join('')}</div>
+ <div class="tabs">${['',...SNS].map(s=>`<button class="${f.sns===s?'on':''}" data-a="rf" data-k="sns" data-v="${s}">${s||'全SNS'}</button>`).join('')}</div>
+ <div class="tabs">${quick.map(x=>`<button class="${f.quick===x[0]?'on':''}" data-a="rf" data-k="quick" data-v="${x[0]}">${x[1]} ${x[0]?cnt(m,x[0]):''}</button>`).join('')}</div>
+ <div class="row" style="margin-bottom:8px"><button class="b" style="flex:1" data-a="rAdd">＋ 登録</button><button class="b o" style="flex:1" data-a="rImp">CSV取込</button><button class="b o" style="flex:1" data-a="bulkToggle">${V.bulk?'選択終了':'選択'}</button></div>
+ <input data-i="rf" data-k="q" placeholder="ユーザー名・投稿・備考で検索" value="${esc(f.q)}" style="margin-bottom:8px">
+ <div class="grid" style="margin-bottom:8px"><select data-i="rf" data-k="st"><option value="">全ステータス</option>${ST[m].map(s=>`<option ${f.st===s?'selected':''}>${s}</option>`).join('')}</select>
+ <select data-i="rf" data-k="sort">${[['new','登録が新しい順'],['old','登録が古い順'],['name','名前順'],['st','ステータス順']].map(x=>`<option value="${x[0]}" ${f.sort===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
+ <div class="grid" style="margin-bottom:6px"><div><label style="margin-top:0">登録日(から)</label><input type="date" data-i="rf" data-k="from" value="${f.from}"></div><div><label style="margin-top:0">登録日(まで)</label><input type="date" data-i="rf" data-k="to" value="${f.to}"></div></div>
+ <div class="muted" id="rcnt">${n}件 ${ns?'/ 選択中 '+ns+'件':''}</div>
+ <div class="card" id="rlist" style="margin-top:6px">${reactList()}</div>
+ ${V.bulk?`<div class="bulk"><button class="b s o" data-a="bkAll">全選択</button><button class="b s" data-a="bkDm">DM送信</button><button class="b s o" data-a="bkStatus">ステータス</button><button class="b s o" data-a="bkCsv">CSV出力</button><button class="b s d" data-a="bkDel">削除</button></div>`:''}`}
+function reactForm(r){r=r||{sns:V.rf.sns||'X',type:V.rf.mode,user:'',url:'',at:nowISO(),post:'',status:'未対応',note:'',tag:''};
+ const ds=r.id?S.dmlog.filter(d=>d.key===rKey(r)).sort((a,b)=>b.at.localeCompare(a.at)):[];
+ return `<h2>${r.id?'反応者の詳細':'反応者を登録'} <span class="chip">${TYPE[r.type]}</span></h2>
+ <div class="grid"><div><label>SNS</label><select id="f_sns">${SNS.map(s=>`<option ${r.sns===s?'selected':''}>${s}</option>`).join('')}</select></div>
+ <div><label>区分</label><select id="f_type" ${r.id?'disabled':''} onchange="document.getElementById('f_st').innerHTML=(ST[this.value]).map(s=>'<option>'+s+'</option>').join('')">${Object.keys(TYPE).map(t=>`<option value="${t}" ${r.type===t?'selected':''}>${TYPE[t]}</option>`).join('')}</select></div></div>
+ <label>ユーザー名</label><input id="f_user" value="${esc(r.user)}" placeholder="@なしでもOK">
+ <label>プロフィールURL(任意)</label><input id="f_url" value="${esc(r.url||'')}" placeholder="空欄でもOK">
+ ${r.type==='job'?`<label>求人の種別</label><select id="f_tag"><option value="">未設定</option>${JOBTAG.map(s=>`<option ${r.tag===s?'selected':''}>${s}</option>`).join('')}</select>`:'<input id="f_tag" type="hidden" value="">'}
+ <label>反応日時</label><input id="f_at" type="datetime-local" value="${esc(r.at||'')}">
+ <label>反応した投稿</label><input id="f_post" value="${esc(r.post||'')}" placeholder="どの投稿への反応か">
+ <label>対応ステータス</label><select id="f_st">${ST[r.type].map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>
+ <label>備考</label><input id="f_note" value="${esc(r.note||'')}">
+ <div style="margin-top:14px;display:flex;gap:8px"><button class="b" style="flex:1" data-a="rSave" data-id="${r.id||''}">保存</button>${r.id?`<button class="b d" data-a="rDel" data-id="${r.id}">削除</button>`:''}</div>
+ ${r.id?`<div class="grid" style="margin-top:10px"><button class="b big" data-a="dm1" data-id="${r.id}">DMを送る</button><button class="b o" data-a="rOpen" data-id="${r.id}">プロフィールを開く</button></div>
+ <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${isOpt(r)?`<button class="b o s" data-a="optDel" data-k="${esc(optKey(r.sns,r.user))}">配信停止を解除</button>`:`<button class="b d s" data-a="optAdd" data-id="${r.id}">配信停止にする</button>`}</div>
+ <h2>案内履歴(${ds.length})</h2>${ds.map(d=>`<div class="item"><div class="row"><span>${fmt(d.at)} ${esc(d.tplName||'')}</span>${d.reply?'<span class="chip g">返信あり</span>':''}</div><details><summary class="muted">送信内容</summary><div class="pre">${esc(d.body||'(記録なし)')}</div></details></div>`).join('')||'<div class="muted">まだ案内していません</div>'}
+ <h2>返信履歴</h2>${ds.filter(d=>d.reply).map(d=>`<div class="item muted">${fmt(d.replyAt||d.at)} 返信あり(${esc(d.tplName||'')}への返信)</div>`).join('')||'<div class="muted">返信はまだありません</div>'}
+ <h2>ステータス履歴</h2>${(r.hist||[]).slice().reverse().map(h=>`<div class="item muted">${fmt(h.at)} → ${esc(h.st)}</div>`).join('')||'<div class="muted">変更履歴なし</div>'}`:''}`}
+/* --- DM管理 --- */
+function tplFor(r){const side=S.templates.filter(x=>x.type===r.type);
+ if(replyNeed(r)||r.status==='返信あり')return side.filter(x=>x.phase==='reply').concat(side.filter(x=>x.phase!=='reply'));
+ if(r.guided||needRe(r))return side.filter(x=>x.phase==='re').concat(side.filter(x=>x.phase==='first'),side.filter(x=>x.phase==='reply'));
+ return side.filter(x=>x.phase==='first').concat(side.filter(x=>x.phase!=='first'))}
+function defTpl(r,L){if(r.type==='job'&&r.tag&&L[0]&&L[0].phase==='first'){const k={'未経験':'未経験者向け求人','経験者':'経験者向け求人'}[r.tag];const f=k&&L.find(x=>x.cat===k);if(f)return f.id}return (L[0]||{}).id}
+function vDm(){
+ const t=V.dmType,sub=V.dmSub,g=V.dmGrp;
+ const sg=[['new','未案内'],['re','再アプローチ'],['reply','返信あり']];
+ return `<div class="seg">${['job','cust'].map(x=>`<button class="${t===x?'on':''}" data-a="dmType" data-v="${x}">${TYPE[x]}</button>`).join('')}</div>
+ <div class="tabs">${[['targets','送る相手'],['tpl','テンプレート'],['hist','送信履歴']].map(x=>`<button class="${sub===x[0]?'on':''}" data-a="dmSub" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+ <div class="warn">DMは<b>文面コピー→プロフィールを開く→送信→記録</b>の手動運用です(SNS側の公式APIで一括自動送信はできません)。「送信した」を押すまで送信済みになりません。</div>
+ ${sub==='targets'?dmTargets(sg,g):sub==='tpl'?dmTpl():dmHist()}`}
+function dmList(t,g){return S.reactors.filter(r=>r.type===t&&quickOk(r,g)).sort((a,b)=>(a.at||'').localeCompare(b.at||''))}
+function dmTargets(sg,g){const t=V.dmType,L=dmList(t,g);const ids=L.filter(r=>V.dmSel[r.id]).map(r=>r.id);
+ return `<div class="tabs">${sg.map(x=>`<button class="${g===x[0]?'on':''}" data-a="dmGrp" data-v="${x[0]}">${x[1]} ${cnt(t,x[0])}</button>`).join('')}</div>
+ <div class="row" style="margin-bottom:8px"><button class="b big" style="flex:1" data-a="dmFirst" ${L.length?'':'disabled'}>上から順に送る(最大10人)</button></div>
+ <div class="row"><span class="muted">${L.length}人 / 選択 ${ids.length}人</span><button class="b o s" data-a="dmAll">全選択/解除</button></div>
+ <div class="card" style="margin-top:6px">${L.map(r=>`<div class="item row" data-a="dmSelT" data-id="${r.id}"><span>${V.dmSel[r.id]?'☑':'☐'} ${esc(r.sns)} @${esc(r.user)}</span><span class="muted">${fmt(r.at)}</span></div>`).join('')||empty(g==='new'?'未案内の人はいません。反応者を登録してください。':g==='re'?'再アプローチ対象はいません(案内から3日以上返信なしの人が出ます)。':'返信待ちの人はいません。')}</div>
+ <button class="b w big" data-a="dmSel" ${ids.length?'':'disabled'}>選択した${ids.length}人にDMを送る</button>`}
+function dmTpl(){const t=V.dmType;const PH={first:'初回',re:'再アプローチ',reply:'返信用'};return `<button class="b w" data-a="tplEdit" data-id="">＋ テンプレートを作成</button><div class="card" style="margin-top:10px">${S.templates.filter(x=>x.type===t).map(x=>`<div class="item" data-a="tplEdit" data-id="${x.id}"><div class="row"><b>${esc(x.name)}</b><span style="display:flex;gap:4px"><span class="chip">${esc(x.cat||'')}</span><span class="chip m">${PH[x.phase]||x.phase}</span></span></div><div class="muted">${esc(x.body.slice(0,60))}…</div></div>`).join('')||empty('テンプレートがありません')}</div><button class="b o s" data-a="tplSeed">初期テンプレートを補充</button><div class="muted" style="margin-top:6px">{name} はユーザー名に置き換わります。</div>`}
+function dmHist(){const q=V.dmq.toLowerCase();const L=S.dmlog.filter(d=>d.type===V.dmType&&(!q||d.user.toLowerCase().includes(q)||(d.body||'').toLowerCase().includes(q))).sort((a,b)=>b.at.localeCompare(a.at));
+ return `<input data-i="dmq" placeholder="ユーザー名・内容で検索" value="${esc(V.dmq)}" style="margin-bottom:8px"><div class="card">${L.slice(0,200).map(d=>`<div class="item"><div class="row"><b>${esc(d.sns)} @${esc(d.user)}</b>${d.reply?'<span class="chip g">返信あり</span>':'<span class="chip m">返信待ち</span>'}</div><div class="muted">${fmt(d.at)} / 手動送信 / ${esc(d.tplName||'')}</div><details><summary class="muted">送信内容</summary><div class="pre">${esc(d.body||'(記録なし)')}</div></details><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="b o s" data-a="dmReply" data-id="${d.id}">${d.reply?'返信なしに戻す':'返信あり'}</button>${d.reply?`<button class="b s" data-a="dm1" data-id="${d.reactorId}">返信する</button>`:''}</div></div>`).join('')||empty('送信履歴はまだありません')}</div>`}
+/* ===== DM送信フロー(1人ずつ・最短操作) ===== */
+function dmShow(){
+ const d=V.dm;refreshLd();
+ while(d.i<d.ids.length){const r=byId(S.reactors,d.ids[d.i]);if(!r||isOpt(r)){d.i++;continue}break}
+ if(d.i>=d.ids.length){closeSheet();render();return toast('DMキューが完了しました')}
+ const r=byId(S.reactors,d.ids[d.i]),L=tplFor(r);
+ if(d.rid!==r.id||!L.some(x=>x.id===d.tpl)){d.tpl=defTpl(r,L);d.rid=r.id;d.body=null;d.opened=false}
+ const t=byId(S.templates,d.tpl);if(d.body==null)d.body=t?t.body.replace(/\{name\}/g,r.user):'';
+ const last=S.dmlog.filter(x=>x.key===rKey(r)).sort((a,b)=>b.at.localeCompare(a.at))[0];
+ sheet(`<div class="row"><b>${d.i+1} / ${d.ids.length}</b><span style="display:flex;gap:6px"><span class="chip">${esc(r.sns)} @${esc(r.user)}</span>${chipSt(r.status)}</span></div>
+ ${last?`<div class="muted" style="margin-top:4px">前回の案内: ${fmt(last.at)} ${esc(last.tplName||'')}</div>`:''}
+ <div class="tabs" style="margin-top:10px">${L.map(x=>`<button class="${x.id===d.tpl?'on':''}" data-a="dmTplPick" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+ <textarea id="dmBody" data-i="dmbody" style="min-height:150px">${esc(d.body)}</textarea>
+ ${d.opened?`<div class="warn" style="margin-top:10px">SNSでDMを送信しましたか？ 送信できた場合だけ「送信した」を押してください。</div>
+ <button class="b w big" data-a="dmSent">送信した → 次へ</button><div class="grid" style="margin-top:8px"><button class="b o" data-a="dmGo">もう一度コピーして開く</button><button class="b o" data-a="dmSkip">送っていない(次へ)</button></div>`
+ :`<button class="b w big" style="margin-top:10px" data-a="dmGo">① コピーして開く</button><div class="muted" style="margin:6px 0">文面をコピーしてプロフィールを開きます。SNSで貼り付けて送信 → アプリに戻って「送信した」。</div>
+ <button class="b o w" data-a="dmSent">送信した(記録)</button><div class="grid" style="margin-top:8px"><button class="b o s" data-a="dmSkip">スキップ</button><button class="b d s" data-a="dmOpt">配信停止にする</button></div>`}`);
+}
+/* --- X投稿 --- */
+const GEN={
+ '求人募集':{h:['【スタッフ募集】','X8本店 求人','一緒に働く仲間を募集中'],b:['年齢・経歴・経験を問わず応募を受け付けています。','面接のご相談もDMでお受けします。','まずは話を聞くだけでも大丈夫です。']},
+ '体験入店募集':{h:['【体験入店募集】','体験入店、受付中です','まずは体験から始めませんか'],b:['歌舞伎町のX8本店で、体験入店を受け付けています。','お店の雰囲気を知るところからでOKです。','お仕事の流れは丁寧にご案内します。']},
+ '未経験者歓迎':{h:['【未経験者歓迎】','未経験からのスタートも歓迎です','はじめての方へ'],b:['接客が初めての方も、先輩スタッフがサポートします。','不安なことは何でも質問してください。','研修でイチから学べる環境です。']},
+ '無料初回案内':{h:['【無料初回のご案内】','初めての方へ','はじめてのご来店をお考えの方へ'],b:['X8本店では初めての方向けに無料初回をご案内しています。','ご来店前のご相談もお気軽にどうぞ。','お一人でも安心してお越しください。']},
+ 'イベント告知':{h:['【イベント告知】','開催決定！','今月のイベント'],b:['日時：(ここに入力)\n内容：(ここに入力)','詳細は店内スタッフまで。','皆さまのご来店をお待ちしています。']},
+ '歌舞伎町あるある':{h:['歌舞伎町あるある','【あるある】','今日のあるある'],b:['出勤前の準備に思ったより時間がかかる。','ラスソンの日は朝から気合いが入る。','オープン前の空気は意外と静か。','夜の街の天気予報は、だいたい自分の機嫌で決まる。']},
+ 'ホスト業界の情報':{h:['【業界ニュース】','ホスト業界のこと','知っておきたい夜職の基礎知識'],b:['初めての方向けに、お仕事の流れをまとめてお伝えします。','お店選びで確認したいポイントを整理しました。','不安な点は、体験入店の前に質問できます。']},
+ '店舗紹介':{h:['【X8本店とは】','X8本店のご紹介','お店紹介'],b:['歌舞伎町にあるホストクラブです。','スタッフ一同、明るい雰囲気づくりを大切にしています。','初めての方にも居心地のよい空間を目指しています。']},
+ '営業案内':{h:['【本日の営業案内】','今夜も営業しています','営業のお知らせ'],b:['営業時間：(ここに入力)','今夜もスタッフ一同、お待ちしています。','ご来店・ご相談はお気軽にどうぞ。']},
+ '話題性のある投稿':{h:['みんなに質問','今日のアンケート','聞いてみたい'],b:['夜のお仕事で、一番緊張した瞬間はいつ？','初対面で印象に残る人って、どんな人？','「あ、この人プロだな」と思った瞬間を教えてください。']}};
+const TONES={
+ '丁寧':{c:['ご興味がございましたら、お気軽にご連絡ください。','お待ちしております。']},
+ 'フランク':{c:['気軽に連絡してね！','待ってるよ〜！','ちょっとでも気になったらDMちょうだい！']},
+ '面白い':{c:['……と書いたけど、反応がなくても泣かない。たぶん。','ツッコミはリプ欄で受け付けています。','オチはないけど、反応は待ってます笑']},
+ '高級感':{c:['上質な夜を、X8本店で。','ご来店を心よりお待ちしております。']},
+ '短文':{c:['詳細はDMへ。','気軽にどうぞ。']},
+ 'インパクト重視':{c:['見逃し厳禁。','今夜、動こう。','迷う前にDM。']}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function mkPost(g,tone){const G=GEN[g],T=TONES[tone],tags=(S.meta.tags||DEFTAGS).join(' ');const h=pick(G.h),b=pick(G.b),c=pick(T.c),bare=h.replace(/^【(.*)】$/,'$1');
+ if(tone==='短文')return h+'\n'+c+'\n'+tags;
+ if(tone==='インパクト重視')return '【注目】'+bare+'！！\n'+b+'\n'+c+'\n'+tags;
+ if(tone==='高級感')return '◆ '+bare+' ◆\n'+b+'\n'+c+'\n'+tags;
+ if(tone==='フランク')return pick(['ねえねえ、','お知らせ！','聞いてー！'])+bare+'\n'+b+'\n'+c+'\n'+tags;
+ return h+'\n'+b+'\n'+c+'\n'+tags}
+function genPats(g,tone){const o=[];let n=0;while(o.length<3&&n++<40){const t=mkPost(g,tone);if(!o.includes(t))o.push(t)}return o}
+function postState(p){if(p.status==='scheduled'&&p.sched&&p.sched<nowISO())return 'od';return p.status}
+const PSL={od:'未実行(期限超過)',scheduled:'予約中',posted:'投稿済み',failed:'失敗',draft:'下書き'},PSC={od:'r',scheduled:'',posted:'g',failed:'r',draft:'m'};
+function vX(){
+ const sub=V.xSub,od=overdue().length;
+ const tabs=[['compose','通常投稿'],['quote','引用投稿'],['list','予約・履歴'+(od?' ⚠'+od:'')],['cal','カレンダー'],['auto','自動設定']];
+ return `<div class="tabs">${tabs.map(x=>`<button class="${sub===x[0]?'on':''}" data-a="xSub" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+ <div class="warn">X APIは有料(従量課金)のため未接続です。<b>予約時刻になっても自動投稿されません。</b>時刻になったら「Xで投稿」を押す手動運用です(アプリを開いていなくても、次回起動時に未実行の予約を最上部に表示します)。</div>
+ ${sub==='compose'?xCompose(false):sub==='quote'?xCompose(true):sub==='list'?xList():sub==='cal'?xCal():xAuto()}`}
+function prevHtml(q){const d=V.draft;const t=escL(d.text).replace(/(#[^\s#]+)/g,'<span style="color:var(--gd)">$1</span>').replace(/(https?:\/\/[^\s<]+)/g,'<span style="color:#6cf">$1</span>');
+ return `<div class="tw"><div class="row" style="justify-content:flex-start"><div class="av">X8</div><div><b>X8本店</b> <span class="muted">@あなたのアカウント</span></div></div><div style="white-space:pre-wrap;word-break:break-word;margin:8px 0">${t||'<span class="muted">ここにプレビューが表示されます</span>'}</div>${V.mediaUrls.length?`<div class="imgs n${Math.min(V.mediaUrls.length,4)}">${V.mediaUrls.slice(0,4).map(u=>`<img src="${u}">`).join('')}</div>`:''}${q&&d.quoteUrl?`<div class="qb muted">引用元: ${escL(d.quoteUrl)}</div>`:''}</div>`}
+function xCompose(q){
+ const d=V.draft,n=tweetLen(d.text);
+ const src=S.posts.filter(p=>p.status==='posted'&&p.url).sort((a,b)=>(b.postedAt||'').localeCompare(a.postedAt||''));
+ const tags=S.meta.tags||DEFTAGS,pt=S.meta.ptpl||[];
+ return `${V.editId?'<div class="warn">編集中の投稿です。保存すると上書きされます。<button class="b o s" data-a="editCancel">編集をやめる</button></div>':''}
+ ${q?`<label>引用元URL</label><input id="cQuote" value="${esc(d.quoteUrl)}" placeholder="https://x.com/アカウント/status/..." data-i="draft" data-k="quoteUrl">
+ ${src.length?`<label>または過去の投稿から選ぶ</label><select data-a="qSrcSel" onchange="">${'<option value="">選択…</option>'+src.slice(0,30).map(p=>`<option value="${p.id}" ${d.quoteId===p.id?'selected':''}>${fmt(p.postedAt)} ${esc(p.text.slice(0,24))}</option>`).join('')}</select>`:''}`:''}
+ <label>${q?'引用コメント':'投稿文'}<span style="float:right" id="cnt" class="${n>280?'chip r':''}">${n} / 280</span></label>
+ <textarea id="cText" data-i="draft" data-k="text" placeholder="${q?'コメントを入力':'投稿文を入力'}">${esc(d.text)}</textarea>
+ <div class="tabs" style="margin-top:6px">${tags.map(t=>`<button data-a="addTag" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<button data-a="tagMgr">＋管理</button></div>
+ <div class="grid" style="margin-top:4px"><button class="b o s" data-a="ptSave">テンプレとして保存</button><button class="b o s" data-a="ptPick">保存テンプレから挿入${pt.length?'('+pt.length+')':''}</button></div>
+ <h2>プレビュー</h2><div id="prev">${prevHtml(q)}</div>
+ ${q?'':`<h2>画像・動画(複数可)</h2><input id="mediaIn" type="file" accept="image/*,video/*" multiple data-i="media"><div class="muted" style="margin-top:4px">${V.media.length?V.media.length+'件選択中(画像は最大4枚まで)':'端末から選び、共有シート経由でXアプリに渡します。'}</div>${V.media.length?`<div class="grid" style="margin-top:6px"><button class="b o s" data-a="mediaClr">選択をクリア</button><button class="b s" data-a="shareMedia">画像つきで共有</button></div>`:''}`}
+ <h2>予約日時</h2><input id="cSched" type="datetime-local" value="${esc(d.sched)}" data-i="draft" data-k="sched">
+ <div class="tabs" style="margin-top:8px"><button data-a="qs" data-v="t20">今日20:00</button><button data-a="qs" data-v="n12">明日12:00</button><button data-a="qs" data-v="n20">明日20:00</button></div>
+ <button class="b w big" style="margin-top:10px" data-a="xNow" data-q="${q?1:0}">今すぐXで投稿</button>
+ <div class="grid" style="margin-top:8px"><button class="b o" data-a="xSched" data-q="${q?1:0}">予約に保存</button><button class="b o" data-a="xDraft" data-q="${q?1:0}">下書き保存</button></div>
+ <button class="b o w s" style="margin-top:8px" data-a="xRecord" data-q="${q?1:0}">投稿済みとして記録</button>
+ ${q?'':`<h2>文章を自動生成(無料・外部AI不使用)</h2><div class="grid"><select id="genG" data-i="genG">${Object.keys(GEN).map(g=>`<option ${V.genre===g?'selected':''}>${g}</option>`).join('')}</select><select id="genT" data-i="genT">${Object.keys(TONES).map(g=>`<option ${V.tone===g?'selected':''}>${g}</option>`).join('')}</select></div><button class="b w" style="margin-top:8px" data-a="gen">3パターン生成</button>${V.pats.map((p,i)=>`<div class="pre" style="margin-top:8px">${esc(p)}</div><div class="grid" style="margin-top:4px"><button class="b o s" data-a="copyPat" data-i="${i}">コピー</button><button class="b s" data-a="usePat" data-i="${i}">この案を使う</button></div>`).join('')}`}`}
+function xList(){
+ const n=nowISO();let L=S.posts.slice();const q=V.xq.toLowerCase();
+ const cn={all:L.length};['od','scheduled','posted','failed','draft'].forEach(k=>cn[k]=L.filter(p=>postState(p)===k).length);
+ const F=V.xf==='overdue'?'od':V.xf;
+ L=L.filter(p=>(F==='all'||postState(p)===F)&&(!q||p.text.toLowerCase().includes(q)));
+ L.sort((a,b)=>{const ao=postState(a)==='od'?0:1,bo=postState(b)==='od'?0:1;if(ao!==bo)return ao-bo;return ((b.sched||b.postedAt||b.at)||'').localeCompare((a.sched||a.postedAt||a.at)||'')});
+ const fl=[['all','すべて'],['od','未実行'],['scheduled','予約中'],['posted','投稿済み'],['failed','失敗'],['draft','下書き']];
+ return `<div class="tabs">${fl.map(x=>`<button class="${F===x[0]?'on':''}" data-a="xf" data-v="${x[0]}">${x[1]} ${cn[x[0]]}</button>`).join('')}</div>
+ <input data-i="xq" placeholder="投稿内容で検索" value="${esc(V.xq)}" style="margin-bottom:8px">
+ <div class="card" id="xlist">${L.map(postRow).join('')||empty('該当する投稿がありません。')}</div>`}
+function postRow(p){const s=postState(p);
+ return `<div class="item"><div class="row" data-a="pDetail" data-id="${p.id}"><span class="chip ${PSC[s]}">${PSL[s]}</span><span class="muted">${p.kind==='quote'?'引用 ':''}${fmt(p.status==='posted'?p.postedAt:p.sched||p.at)}${p.auto?' (自動枠)':''}</span></div><div data-a="pDetail" data-id="${p.id}" style="margin:6px 0;white-space:pre-wrap;word-break:break-word;font-size:14px">${esc(p.text.slice(0,140))}</div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap">${p.status!=='posted'?`<button class="b s" data-a="pOpen" data-id="${p.id}">${s==='failed'?'再投稿':'Xで投稿'}</button>`:`<button class="b o s" data-a="pUrl" data-id="${p.id}">URL・いいね数</button>`}<button class="b o s" data-a="pDup" data-id="${p.id}">複製</button><button class="b o s" data-a="pEdit" data-id="${p.id}">編集</button></div>${p.status==='failed'&&p.err?`<div class="muted" style="color:var(--rd)">${esc(p.err)}</div>`:''}</div>`}
+function calMap(){const map={};S.posts.forEach(p=>{const d=(p.status==='posted'?p.postedAt:p.sched||p.at)||'';if(d)(map[d.slice(0,10)]=map[d.slice(0,10)]||[]).push(p)});return map}
+const dotc=p=>{const s=postState(p);return s==='posted'?'var(--gn)':s==='failed'||s==='od'?'var(--rd)':s==='draft'?'#777':'var(--gd)'};
+function calItem(p){const s=postState(p);return `<div class="item" data-a="pDetail" data-id="${p.id}"><div class="row"><span class="chip ${PSC[s]}">${PSL[s]}</span><span class="muted">${p.kind==='quote'?'引用 ':'通常 '}${((p.status==='posted'?p.postedAt:p.sched||p.at)||'').slice(11,16)}</span></div><div style="font-size:14px;white-space:pre-wrap;word-break:break-word">${esc(p.text.slice(0,80))}</div></div>`}
+function xCal(){
+ const map=calMap(),t=today(),cd=new Date(V.cd+'T00:00:00'),y=cd.getFullYear(),m=cd.getMonth();
+ const L=k=>(map[k]||[]).slice().sort((a,b)=>((a.sched||a.postedAt||a.at)||'').localeCompare((b.sched||b.postedAt||b.at)||''));
+ const seg=`<div class="seg">${[['month','月'],['week','週'],['day','日']].map(x=>`<button class="${V.cv===x[0]?'on':''}" data-a="calView" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+ const title=V.cv==='month'?y+'年'+(m+1)+'月':V.cv==='week'?(()=>{const a=wkStart(cd),b=new Date(a);b.setDate(b.getDate()+6);return (a.getMonth()+1)+'/'+a.getDate()+' 〜 '+(b.getMonth()+1)+'/'+b.getDate()})():(m+1)+'月'+cd.getDate()+'日('+WD[cd.getDay()]+')';
+ const nav=`<div class="row" style="margin-bottom:8px"><button class="b o s" data-a="calMove" data-v="-1">◀</button><b>${title}</b><button class="b o s" data-a="calMove" data-v="1">▶</button></div>`;
+ const leg='<div class="muted" style="margin:8px 0"><span class="dot" style="background:var(--gd)"></span>予約 <span class="dot" style="background:var(--gn)"></span>投稿済み <span class="dot" style="background:var(--rd)"></span>未実行/失敗 <span class="dot" style="background:#777"></span>下書き</div>';
+ if(V.cv==='month'){const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  let cells=WD.map(w=>`<div class="h">${w}</div>`).join('')+'<div style="background:none"></div>'.repeat(first);
+  for(let d=1;d<=days;d++){const k=y+'-'+p2(m+1)+'-'+p2(d);cells+=`<div data-a="calDay" data-d="${k}" class="${k===t?'td':''} ${V.cd===k?'on':''}">${d}<br>${L(k).slice(0,3).map(p=>`<span class="dot" style="background:${dotc(p)}"></span>`).join('')}</div>`}
+  return seg+nav+`<div class="cal">${cells}</div>`+leg+`<h2>${V.cd}</h2><div class="card">${L(V.cd).map(calItem).join('')||empty('この日の投稿はありません。')}</div>`}
+ if(V.cv==='week'){const a=wkStart(cd);let h='';for(let i=0;i<7;i++){const d=new Date(a);d.setDate(a.getDate()+i);const k=dstr(d);h+=`<h2 style="${k===t?'color:#fff':''}">${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})</h2><div class="card">${L(k).map(calItem).join('')||'<div class="muted">予定なし</div>'}</div>`}return seg+nav+leg+h}
+ return seg+nav+leg+`<div class="card">${L(V.cd).map(calItem).join('')||empty('この日の投稿はありません。')}</div><button class="b w" data-a="calNew">この日に投稿を予約する</button>`}
+function wkStart(d){const x=new Date(d);x.setDate(x.getDate()-x.getDay());return x}
+function autoCfg(){return Object.assign({on:false,days:[1,2,3,4,5,6,0],start:'20:00',per:1,gap:180,pool:''},S.meta.auto||{})}
+function xAuto(){const A=autoCfg();
+ return `<div class="card"><div class="row"><b>自動投稿ルール</b><button class="b s ${A.on?'':'o'}" data-a="autoToggle">${A.on?'ON':'OFF'}</button></div><div class="muted">ルールから「予約キュー」を作ります。サーバーが無いため投稿は自動実行されません。時刻になったら「Xで投稿」を押す運用です。</div></div>
+ <label>投稿する曜日</label><div class="tabs">${[1,2,3,4,5,6,0].map(d=>`<button class="${A.days.includes(d)?'on':''}" data-a="autoDay" data-v="${d}">${WD[d]}</button>`).join('')}</div>
+ <div class="grid"><div><label>開始時間</label><input id="aStart" type="time" value="${A.start}"></div><div><label>1日の投稿回数</label><input id="aPer" type="number" min="1" max="10" value="${A.per}"></div></div>
+ <label>投稿間隔(分)</label><input id="aGap" type="number" min="30" step="30" value="${A.gap}">
+ <label>投稿内容(1行=1投稿、順番に使用)</label><textarea id="aPool" placeholder="1行に1投稿ずつ入力">${esc(A.pool)}</textarea>
+ <div class="grid" style="margin-top:10px"><button class="b" data-a="autoSave">保存</button><button class="b o" data-a="autoGen">14日分の予約を作成</button></div><div class="muted" style="margin-top:6px">同じ文章が連続しないように並べます。</div>`}
+/* --- 分析 --- */
+function addMonth(m,n){const [y,mo]=m.split('-').map(Number);const d=new Date(y,mo-1+n,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)}
+function monthStats(m,sns){
+ const inM=iso=>(iso||'').slice(0,7)===m,okS=s=>!sns||s===sns;
+ const R=S.reactors.filter(r=>okS(r.sns)),D=S.dmlog.filter(d=>okS(d.sns));
+ const gk=(arr,type)=>uniq(arr.filter(d=>(!type||d.type===type)&&inM(d.at)).map(d=>d.key)).length;
+ const rk=uniq(D.filter(d=>d.reply&&inM(d.replyAt||d.at)).map(d=>d.key)).length;
+ const o={react:R.filter(r=>inM(r.at)).length,guided:gk(D),reply:rk,jobG:gk(D,'job'),custG:gk(D,'cust'),
+  trial:R.filter(r=>r.type==='job'&&inM(reachedAt(r,['体験済み','採用']))).length,
+  visit:R.filter(r=>r.type==='cust'&&inM(reachedAt(r,['来店済み']))).length,
+  posts:S.metrics.filter(x=>inM(x.date)&&okS(x.sns)).reduce((a,x)=>a+(+x.posts||0),0)+(okS('X')?S.posts.filter(p=>p.status==='posted'&&inM(p.postedAt)).length:0),
+  likes:S.metrics.filter(x=>inM(x.date)&&okS(x.sns)).reduce((a,x)=>a+(+x.likes||0),0)+(okS('X')?S.posts.filter(p=>p.status==='posted'&&inM(p.postedAt)).reduce((a,p)=>a+(+p.likes||0),0):0)};
+ return o}
+function vAna(){
+ const g=V.an.g,m=V.an.m;
+ const head=`<div class="seg">${[['day','日別'],['month','月別']].map(x=>`<button class="${g===x[0]?'on':''}" data-a="an" data-k="g" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+ if(g==='day'){
+  const rows=[];for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()-i);const k=dstr(d);
+   rows.push([k.slice(5).replace('-','/'),S.reactors.filter(r=>(r.at||'').slice(0,10)===k).length,uniq(S.dmlog.filter(x=>x.at.slice(0,10)===k).map(x=>x.key)).length,uniq(S.dmlog.filter(x=>x.reply&&(x.replyAt||x.at).slice(0,10)===k).map(x=>x.key)).length,S.reactors.filter(r=>r.type==='job'&&reachedAt(r,['体験予定']).slice(0,10)===k).length,S.reactors.filter(r=>r.type==='cust'&&reachedAt(r,['来店予定']).slice(0,10)===k).length])}
+  return head+`<h2>日別(直近14日)</h2><div class="card tbl"><table><tr><th>日付</th><th>登録反応者</th><th>案内人数</th><th>返信人数</th><th>体験入店予定</th><th>無料初回予定</th></tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div><div class="muted">案内・返信は人数(同じ人は1回)。予定人数はステータスが「体験予定/来店予定」になった日で集計します。</div>`}
+ const all=monthStats(m),goals=S.meta.goals||{};
+ const per=SNS.map(s=>[s,monthStats(m,s)]);
+ const gl=(k,l,v)=>{const t=+goals[k]||0;return `<div style="margin:8px 0"><div class="row"><span>${l}</span><span><b style="color:var(--gd)">${v}</b> / ${t||'目標未設定'} ${t?'('+pct(v,t)+')':''}</span></div><div class="bar"><i style="width:${t?Math.min(100,v/t*100):0}%"></i></div></div>`};
+ const mx=Math.max(1,...per.map(x=>x[1].react));
+ return head+`<div class="row" style="margin-bottom:8px"><button class="b o s" data-a="anMove" data-v="-1">◀</button><b>${m.replace('-','年')}月</b><button class="b o s" data-a="anMove" data-v="1">▶</button></div>
+ <h2>求人(体験入店)</h2><div class="grid g3"><div class="stat"><b>${all.jobG}</b><span>求人案内数</span></div><div class="stat"><b>${all.trial}</b><span>体験入店数</span></div><div class="stat"><b>${pct(all.trial,all.jobG)}</b><span>体験入店転換率</span></div></div>
+ <h2>無料初回</h2><div class="grid g3"><div class="stat"><b>${all.custG}</b><span>無料初回案内数</span></div><div class="stat"><b>${all.visit}</b><span>無料初回来店数</span></div><div class="stat"><b>${pct(all.visit,all.custG)}</b><span>来店転換率</span></div></div>
+ <h2>SNS別</h2><div class="card tbl"><table><tr><th>SNS</th><th>反応者</th><th>案内</th><th>返信</th><th>返信率</th><th>投稿</th><th>いいね</th></tr>${per.map(([s,x])=>`<tr><td>${s}</td><td>${x.react}</td><td>${x.guided}</td><td>${x.reply}</td><td>${pct(x.reply,x.guided)}</td><td>${x.posts}</td><td>${x.likes}</td></tr>`).join('')}<tr><td><b>合計</b></td><td>${all.react}</td><td>${all.guided}</td><td>${all.reply}</td><td>${pct(all.reply,all.guided)}</td><td>${all.posts}</td><td>${all.likes}</td></tr></table></div>
+ <h2>どのSNSから成果が出たか</h2><div class="card">${per.map(([s,x])=>`<div style="margin-bottom:10px"><b>${s}</b><div class="muted">反応 ${x.react} → 案内 ${x.guided} → 返信 ${x.reply} → 体験入店 ${x.trial} / 来店 ${x.visit}</div><div class="bar"><i style="width:${x.react/mx*100}%"></i></div></div>`).join('')}</div>
+ <h2>実績 と 目標</h2><div class="card">${gl('react','反応者数',all.react)}${gl('guided','案内人数',all.guided)}${gl('trial','体験入店数',all.trial)}${gl('visit','無料初回来店数',all.visit)}<button class="b o w s" data-a="goalEdit">月間目標を設定</button></div>
+ <button class="b o w" data-a="metAdd">投稿数・いいね数を手入力(TikTok/Instagram)</button>
+ <div class="muted" style="margin-top:8px">返信率＝返信人数÷案内人数。体験入店転換率＝体験入店人数÷求人案内人数。無料初回来店転換率＝来店人数÷無料初回案内人数。データが0件のときは0%と表示します。</div>`}
+/* ===== イベント ===== */
+const A={
+ tab(t){V.tab=t.dataset.v;V.bulk=false;render();scrollTo(0,0)},
+ reload(){location.reload()},
+ go(t){const d=t.dataset;V.tab=d.tab;V.bulk=false;V.sel={};
+  if(d.tab==='react'){V.rf=Object.assign({},V.rf,{sns:'',st:'',q:'',from:'',to:'',quick:d.quick||'',mode:d.mode||V.rf.mode});if(d.today)V.rf.from=V.rf.to=today()}
+  if(d.tab==='x'){V.xSub=d.sub||'list';V.xf=d.xf||'all';V.xq=''}
+  if(d.tab==='dm'){V.dmType=d.mode||'job';V.dmGrp=d.grp||'new';V.dmSub=d.sub||'targets';V.dmSel={}}
+  render();scrollTo(0,0)},
+ close(){closeSheet()},
+ askOk(){if(V.askWord&&val('askw')!==V.askWord)return toast('確認の文字が違います',1);const f=V.askFn;closeSheet();f()},
+ settings(){settingsSheet()},
+ /* 反応者 */
+ rf(t){V.rf[t.dataset.k]=t.dataset.v;if(t.dataset.k==='mode'){V.rf.st='';V.rf.quick='';V.sel={}}render()},
+ bulkToggle(){V.bulk=!V.bulk;V.sel={};render()},
+ rSel(t){V.sel[t.dataset.id]=!V.sel[t.dataset.id];render()},
+ bkAll(){const L=filtReact();const all=L.every(r=>V.sel[r.id]);L.forEach(r=>V.sel[r.id]=!all);render()},
+ selIds(){return filtReact().filter(r=>V.sel[r.id]).map(r=>r.id)},
+ bkDm(){const ids=A.selIds();if(!ids.length)return toast('対象を選んでください',1);V.dm={ids,i:0};dmShow()},
+ bkStatus(){const ids=A.selIds();if(!ids.length)return toast('対象を選んでください',1);sheet(`<h2>ステータスを一括変更(${ids.length}人)</h2><select id="bs_st">${ST[V.rf.mode].map(s=>`<option>${s}</option>`).join('')}</select><button class="b w" style="margin-top:12px" data-a="bkStatusGo">変更する</button>`)},
+ bkStatusGo(){const ids=A.selIds(),st=val('bs_st');ask(ids.length+'人のステータスを「'+st+'」に変更します。',"変更する",async()=>{for(const id of ids){const r=byId(S.reactors,id);setSt(r,st);await save('reactors',r)}oplog('一括ステータス変更 '+ids.length+'人→'+st);V.sel={};render();toast('変更しました')})},
+ bkCsv(){const ids=A.selIds();const L=ids.length?S.reactors.filter(r=>ids.includes(r.id)):filtReact();exportReactors(L,'x8sns-reactors-'+today()+'.csv')},
+ bkDel(){const ids=A.selIds();if(!ids.length)return toast('対象を選んでください',1);ask(ids.length+'人を削除します。元に戻せません(先にバックアップ推奨)。','削除する',async()=>{for(const id of ids){await DB.del('reactors',id)}S.reactors=S.reactors.filter(r=>!ids.includes(r.id));oplog('一括削除 '+ids.length+'人');V.sel={};V.bulk=false;render();toast('削除しました')})},
+ rAdd(){sheet(reactForm())},
+ rEdit(t){sheet(reactForm(byId(S.reactors,t.dataset.id)))},
+ async rSave(t){
+  const id=t.dataset.id,old=id?byId(S.reactors,id):null;
+  const r={id:id||uid(),sns:val('f_sns'),type:old?old.type:val('f_type'),user:normUser(val('f_user')),url:val('f_url').trim(),tag:val('f_tag'),at:val('f_at')||nowISO(),post:val('f_post').trim(),status:val('f_st'),note:val('f_note').trim()};
+  if(!r.user)return toast('ユーザー名を入力してください',1);
+  if(!ST[r.type].includes(r.status))r.status='未対応';
+  if(S.reactors.some(x=>x.id!==r.id&&rKey(x)===rKey(r)))return toast('すでに登録済みです(重複)',1);
+  if(old){const st=r.status;r.status=old.status;Object.assign(old,r,{status:old.status});setSt(old,st);await save('reactors',old);oplog('反応者編集 '+r.sns+' @'+r.user)}
+  else{Object.assign(r,{guided:false,lastAt:'',hist:[]});if(r.status!=='未対応'){r.hist.push({at:nowISO(),st:r.status});if(!NOTGUIDED.includes(r.status))r.guided=true}if(isOpt(r))toast('配信停止リストの人です。送信対象から除外されます',1);S.reactors.push(r);await save('reactors',r);oplog('反応者登録 '+r.sns+' @'+r.user)}
+  closeSheet();render();toast('保存しました')},
+ rDel(t){const r=byId(S.reactors,t.dataset.id);ask('@'+r.user+' を削除します。案内履歴は残ります。','削除する',async()=>{S.reactors=S.reactors.filter(x=>x.id!==r.id);await DB.del('reactors',r.id);oplog('反応者削除 '+r.sns+' @'+r.user);closeSheet();render();toast('削除しました')})},
+ rOpen(t){openUrl(profUrl(byId(S.reactors,t.dataset.id)))},
+ optAdd(t){const r=byId(S.reactors,t.dataset.id);ask('@'+r.user+' を配信停止にします。以後DMの送信対象から除外されます。','配信停止にする',async()=>{if(r.type==='cust')setSt(r,'配信停止');else addOpt(r);await save('reactors',r);closeSheet();render();toast('配信停止リストに登録しました')})},
+ async optDel(t){const o=Object.assign({},S.meta.opt||{});delete o[t.dataset.k];await setMeta('opt',o);oplog('配信停止解除');closeSheet();render();toast('解除しました')},
+ rImp(){sheet(`<h2>CSV・一覧取込</h2><div class="muted">1行に1人。「ユーザー名,プロフィールURL,反応日時,対象投稿」の順(後ろは省略可)。ユーザー名だけでもOK。ヘッダ行(sns,user,url,at,post,type,tag,status)付きCSVも読めます。取り込み前に件数を確認できます。</div>
+ <div class="grid"><div><label>SNS(既定)</label><select id="i_sns">${SNS.map(s=>`<option ${V.rf.sns===s?'selected':''}>${s}</option>`).join('')}</select></div><div><label>区分(既定)</label><select id="i_type"><option value="job" ${V.rf.mode==='job'?'selected':''}>求人</option><option value="cust" ${V.rf.mode==='cust'?'selected':''}>無料初回</option></select></div></div>
+ <label>ファイルから読み込む</label><input type="file" accept=".csv,.txt" data-i="impfile"><label>または貼り付け</label><textarea id="i_text"></textarea><button class="b w" style="margin-top:12px" data-a="impPrev">内容を確認する</button>`)},
+ impPrev(){
+  const rows=parseCSV(val('i_text'));if(!rows.length)return toast('データがありません',1);
+  let hd=null;if(/^(sns|user|ユーザー)/i.test(rows[0][0]||'')||rows[0].map(x=>x.trim().toLowerCase()).includes('user'))hd=rows.shift().map(x=>x.trim().toLowerCase());
+  const defS=val('i_sns'),defT=val('i_type');const list=[],seen=new Set();let dup=0,bad=0,opt=0;
+  for(const c of rows){const g=k=>hd?(c[hd.indexOf(k)]||'').trim():'';
+   const r=hd?{sns:g('sns')||defS,type:g('type')||defT,user:normUser(g('user')),url:g('url'),at:g('at')||nowISO(),post:g('post'),tag:g('tag'),status:g('status')}:{sns:defS,type:defT,user:normUser(c[0]),url:(c[1]||'').trim(),at:(c[2]||'').trim()||nowISO(),post:(c[3]||'').trim(),tag:'',status:''};
+   r.sns=SNS.find(s=>s.toLowerCase()===String(r.sns).toLowerCase())||defS;r.type=TYPE[r.type]?r.type:({'求人':'job','集客':'cust','無料初回':'cust'}[r.type]||defT);
+   if(!r.user){bad++;continue}const k=rKey(r);if(seen.has(k)||S.reactors.some(x=>rKey(x)===k)){dup++;continue}seen.add(k);if(isOpt(r))opt++;list.push(r)}
+  V.impRows=list;sheet(`<h2>取り込み内容の確認</h2><div class="grid g3"><div class="stat"><b>${list.length}</b><span>新規登録</span></div><div class="stat"><b>${dup}</b><span>重複(除外)</span></div><div class="stat"><b>${bad}</b><span>無効行</span></div></div>${opt?`<div class="warn" style="margin-top:8px">うち ${opt} 人は配信停止リストの人です(登録されますがDM対象から除外)。</div>`:''}<div class="card" style="margin-top:10px">${list.slice(0,5).map(r=>`<div class="item muted">${esc(r.sns)} @${esc(r.user)} / ${TYPE[r.type]}</div>`).join('')||'<div class="muted">新規登録なし</div>'}${list.length>5?'<div class="muted">…ほか'+(list.length-5)+'件</div>':''}</div><div class="grid"><button class="b o" data-a="close">やめる</button><button class="b" data-a="impGo" ${list.length?'':'disabled'}>取り込む</button></div>`)},
+ async impGo(){let n=0;for(const r of V.impRows){if(r.status&&!ST[r.type].includes(r.status))r.status='';const o=Object.assign({id:uid(),status:'未対応',guided:false,note:'',lastAt:'',hist:[]},r,{status:r.status||'未対応'});if(o.status!=='未対応'){o.hist=[{at:nowISO(),st:o.status}];if(!NOTGUIDED.includes(o.status))o.guided=true}S.reactors.push(o);await save('reactors',o);n++}oplog('CSV取込 '+n+'件');V.impRows=[];closeSheet();render();toast(n+'件を登録しました')},
+ /* DM */
+ dmType(t){V.dmType=t.dataset.v;V.dmSel={};render()},dmSub(t){V.dmSub=t.dataset.v;render()},dmGrp(t){V.dmGrp=t.dataset.v;V.dmSel={};render()},
+ dmSelT(t){V.dmSel[t.dataset.id]=!V.dmSel[t.dataset.id];render()},
+ dmAll(){const L=dmList(V.dmType,V.dmGrp);const all=L.every(r=>V.dmSel[r.id]);L.forEach(r=>V.dmSel[r.id]=!all);render()},
+ dmSel(){const ids=dmList(V.dmType,V.dmGrp).filter(r=>V.dmSel[r.id]).map(r=>r.id);if(!ids.length)return;V.dm={ids,i:0};dmShow()},
+ dmFirst(){const ids=dmList(V.dmType,V.dmGrp).slice(0,10).map(r=>r.id);V.dm={ids,i:0};dmShow()},
+ dm1(t){V.dm={ids:[t.dataset.id],i:0};dmShow()},
+ dmTplPick(t){V.dm.tpl=t.dataset.id;V.dm.body=null;V.dm.opened=false;dmShow()},
+ dmGo(){const d=V.dm,r=byId(S.reactors,d.ids[d.i]);const body=val('dmBody')||d.body;d.body=body;copyText(body,true);toast('コピーしました。SNSで貼り付けて送信してください');d.opened=true;const u=profUrl(r);dmShow();openUrl(u)},
+ async dmSent(){
+  const d=V.dm,r=byId(S.reactors,d.ids[d.i]),t=byId(S.templates,d.tpl);const body=val('dmBody')||d.body;
+  if(isOpt(r))return toast('配信停止の人です',1);
+  if(t&&t.phase!=='reply'&&S.dmlog.some(x=>x.key===rKey(r)&&x.tplId===t.id))return toast('同じテンプレートは送信済みです(重複防止)。別のテンプレートを選んでください',1);
+  const o={id:uid(),at:nowISO(),key:rKey(r),reactorId:r.id,type:r.type,sns:r.sns,user:r.user,tplId:t?t.id:'',tplName:t?t.name:'',body,reply:false};
+  S.dmlog.push(o);await save('dmlog',o);
+  if(t&&t.phase==='reply')r.respondedAt=nowISO();
+  if(r.status==='未対応')setSt(r,'案内済み');else{r.guided=true;r.lastAt=nowISO()}
+  await save('reactors',r);oplog('DM送信記録 '+r.sns+' @'+r.user);delete V.dmSel[r.id];d.i++;d.rid=null;toast('記録しました');dmShow()},
+ dmSkip(){V.dm.i++;V.dm.rid=null;dmShow()},
+ async dmOpt(){const r=byId(S.reactors,V.dm.ids[V.dm.i]);if(r.type==='cust')setSt(r,'配信停止');else addOpt(r);await save('reactors',r);V.dm.i++;V.dm.rid=null;dmShow()},
+ async dmReply(t){const d=byId(S.dmlog,t.dataset.id);d.reply=!d.reply;d.replyAt=d.reply?nowISO():'';await save('dmlog',d);const r=byId(S.reactors,d.reactorId);if(r&&d.reply){if(['未対応','案内済み'].includes(r.status))setSt(r,'返信あり');else{r.replyAt=nowISO();r.respondedAt=''}await save('reactors',r)}oplog('返信記録 '+d.user);render()},
+ tplEdit(t){const x=t.dataset.id?byId(S.templates,t.dataset.id):{type:V.dmType,phase:'first',cat:'',name:'',body:''};
+  sheet(`<h2>テンプレート</h2><label>名前</label><input id="t_name" value="${esc(x.name)}"><div class="grid"><div><label>区分</label><select id="t_type"><option value="job" ${x.type==='job'?'selected':''}>求人</option><option value="cust" ${x.type==='cust'?'selected':''}>無料初回</option></select></div><div><label>用途</label><select id="t_phase">${[['first','初回案内'],['re','再アプローチ'],['reply','返信用']].map(p=>`<option value="${p[0]}" ${x.phase===p[0]?'selected':''}>${p[1]}</option>`).join('')}</select></div></div><label>種類</label><select id="t_cat">${['未経験者向け求人','経験者向け求人','体験入店案内','無料初回案内','イベント案内','再アプローチ','返信用','その他'].map(c=>`<option ${x.cat===c?'selected':''}>${c}</option>`).join('')}</select><label>本文({name}=ユーザー名)</label><textarea id="t_body" style="min-height:180px">${esc(x.body)}</textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="b" style="flex:1" data-a="tplSave" data-id="${x.id||''}">保存</button>${x.id?`<button class="b d" data-a="tplDel" data-id="${x.id}">削除</button>`:''}</div>`)},
+ async tplSave(t){const o=t.dataset.id?byId(S.templates,t.dataset.id):{id:uid()};if(!val('t_name').trim()||!val('t_body').trim())return toast('名前と本文を入力してください',1);Object.assign(o,{name:val('t_name').trim(),type:val('t_type'),phase:val('t_phase'),cat:val('t_cat'),body:val('t_body')});if(!t.dataset.id)S.templates.push(o);await save('templates',o);oplog('テンプレート保存 '+o.name);closeSheet();render();toast('保存しました')},
+ tplDel(t){const x=byId(S.templates,t.dataset.id);ask('テンプレート「'+x.name+'」を削除します。','削除する',async()=>{S.templates=S.templates.filter(y=>y.id!==x.id);await DB.del('templates',x.id);closeSheet();render()})},
+ async tplSeed(){const n=await seedTemplates();render();toast(n?n+'件補充しました':'補充するテンプレートはありません')},
+ /* X */
+ xSub(t){V.xSub=t.dataset.v;render()},xf(t){V.xf=t.dataset.v;render()},
+ gen(){V.genre=val('genG');V.tone=val('genT');V.pats=genPats(V.genre,V.tone);render()},
+ usePat(t){V.draft.text=V.pats[+t.dataset.i];V.pats=[];render();toast('編集して投稿できます')},
+ copyPat(t){copyText(V.pats[+t.dataset.i])},
+ addTag(t){const x=V.draft.text;V.draft.text=x+(x&&!/\s$/.test(x)?' ':'')+t.dataset.t;render()},
+ tagMgr(){sheet(`<h2>ハッシュタグ管理</h2><div class="muted">1行に1つ。投稿画面のボタンに表示され、文章生成にも使われます。</div><textarea id="tg_t">${esc((S.meta.tags||DEFTAGS).join('\n'))}</textarea><button class="b w" style="margin-top:12px" data-a="tagSave">保存</button>`)},
+ async tagSave(){const a=val('tg_t').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>s[0]==='#'?s:'#'+s);await setMeta('tags',a);closeSheet();render();toast('保存しました')},
+ async ptSave(){const t=V.draft.text.trim();if(!t)return toast('文章を入力してください',1);const a=(S.meta.ptpl||[]).slice();a.unshift({id:uid(),name:t.split('\n')[0].slice(0,20),text:t});await setMeta('ptpl',a);toast('テンプレとして保存しました')},
+ ptPick(){const a=S.meta.ptpl||[];sheet(`<h2>保存テンプレート</h2>${a.map(p=>`<div class="item"><div class="pre">${esc(p.text)}</div><div class="grid" style="margin-top:6px"><button class="b s" data-a="ptUse" data-id="${p.id}">挿入</button><button class="b d s" data-a="ptDel" data-id="${p.id}">削除</button></div></div>`).join('')||empty('保存されたテンプレートはありません')}`)},
+ ptUse(t){V.draft.text=byId(S.meta.ptpl,t.dataset.id).text;closeSheet();render()},
+ async ptDel(t){await setMeta('ptpl',S.meta.ptpl.filter(p=>p.id!==t.dataset.id));A.ptPick()},
+ qSrcSel(t){},
+ qs(t){const d=new Date();const v=t.dataset.v;if(v[0]==='n')d.setDate(d.getDate()+1);const h=v.slice(1);V.draft.sched=dstr(d)+'T'+p2(h)+':00';render()},
+ mediaClr(){V.media=[];V.mediaUrls=[];render()},
+ async shareMedia(){const text=V.draft.text;if(!V.media.length)return toast('先に画像・動画を選んでください',1);
+  try{if(navigator.canShare&&navigator.canShare({files:V.media})){await navigator.share({text,files:V.media});toast('共有シートでXを選んでください')}else toast('この端末は画像つき共有に未対応です',1)}catch(e){if(e.name!=='AbortError')logErr('share',e)}},
+ xNow(t){submitPost(t.dataset.q==='1','now')},xSched(t){submitPost(t.dataset.q==='1','sched')},xDraft(t){submitPost(t.dataset.q==='1','draft')},xRecord(t){submitPost(t.dataset.q==='1','record')},
+ editCancel(){V.editId=null;V.draft={text:'',sched:'',quoteUrl:'',quoteId:''};render()},
+ pDetail(t){const p=byId(S.posts,t.dataset.id),s=postState(p);
+  sheet(`<div class="row"><span class="chip ${PSC[s]}">${PSL[s]}</span><span class="muted">${p.kind==='quote'?'引用投稿 ':'通常投稿 '}${fmt(p.status==='posted'?p.postedAt:p.sched||p.at)}</span></div><div class="pre" style="margin:10px 0">${esc(p.text)}</div>${p.quoteUrl?`<div class="qb muted">引用元: ${esc(p.quoteUrl)}</div>`:''}${p.url?`<div class="muted">投稿URL: ${esc(p.url)}</div>`:''}
+  ${p.status!=='posted'?`<button class="b w big" data-a="pOpen" data-id="${p.id}">${s==='failed'?'再投稿する(Xを開く)':'Xで投稿'}</button><div class="grid" style="margin-top:8px"><button class="b o" data-a="pMark" data-id="${p.id}" data-ok="1">投稿済みにする</button><button class="b o" data-a="pMark" data-id="${p.id}" data-ok="0">失敗にする</button></div>`:`<button class="b o w" data-a="pUrl" data-id="${p.id}">URL・いいね数を入力</button>`}
+  <div class="grid" style="margin-top:8px"><button class="b o" data-a="pEdit" data-id="${p.id}">編集</button><button class="b o" data-a="pDup" data-id="${p.id}">複製</button></div><button class="b d w s" style="margin-top:8px" data-a="pDel" data-id="${p.id}">削除</button>`)},
+ pOpen(t){closeSheet();openPost(byId(S.posts,t.dataset.id))},
+ pEdit(t){const p=byId(S.posts,t.dataset.id);V.draft={text:p.text,sched:p.sched||'',quoteUrl:p.quoteUrl||'',quoteId:''};V.editId=p.id;V.xSub=p.kind==='quote'?'quote':'compose';V.tab='x';closeSheet();render();scrollTo(0,0)},
+ pDup(t){const p=byId(S.posts,t.dataset.id);V.draft={text:p.text,sched:'',quoteUrl:p.quoteUrl||'',quoteId:''};V.editId=null;V.xSub=p.kind==='quote'?'quote':'compose';V.tab='x';closeSheet();render();scrollTo(0,0);toast('複製しました。日時を設定して保存してください')},
+ pDel(t){const p=byId(S.posts,t.dataset.id);ask('この投稿を削除します。\n'+p.text.slice(0,40),'削除する',async()=>{S.posts=S.posts.filter(x=>x.id!==p.id);await DB.del('posts',p.id);oplog('投稿削除');closeSheet();render()})},
+ pUrl(t){const p=byId(S.posts,t.dataset.id);sheet(`<h2>投稿情報</h2><label>投稿のURL(引用投稿で使います)</label><input id="u_url" value="${esc(p.url||'')}" placeholder="https://x.com/.../status/..."><label>いいね数(手入力)</label><input id="u_like" type="number" value="${p.likes||0}"><button class="b w" style="margin-top:12px" data-a="pUrlSave" data-id="${p.id}">保存</button>`)},
+ async pUrlSave(t){const p=byId(S.posts,t.dataset.id);p.url=val('u_url').trim();p.likes=+val('u_like')||0;await save('posts',p);closeSheet();render()},
+ async pMark(t){const p=byId(S.posts,t.dataset.id);postMark(p,t.dataset.ok==='1')},
+ async pDone(t){postMark(byId(S.posts,t.dataset.id),t.dataset.ok==='1')},
+ calView(t){V.cv=t.dataset.v;render()},calDay(t){V.cd=t.dataset.d;render()},
+ calMove(t){const n=+t.dataset.v,d=new Date(V.cd+'T00:00:00');if(V.cv==='month'){d.setDate(1);d.setMonth(d.getMonth()+n)}else d.setDate(d.getDate()+(V.cv==='week'?7*n:n));V.cd=dstr(d);render()},
+ calNew(){V.draft={text:'',sched:V.cd+'T20:00',quoteUrl:'',quoteId:''};V.editId=null;V.xSub='compose';render()},
+ async autoToggle(){const a=autoCfg();a.on=!a.on;await setMeta('auto',a);render()},
+ async autoDay(t){const a=autoRead();const d=+t.dataset.v;a.days=a.days.includes(d)?a.days.filter(x=>x!==d):[...a.days,d];await setMeta('auto',a);render()},
+ async autoSave(){const a=autoRead();await setMeta('auto',a);toast('保存しました');return a},
+ async autoGen(){
+  const a=await A.autoSave();const pool=a.pool.split('\n').map(s=>s.trim()).filter(Boolean);if(!pool.length)return toast('投稿内容を入力してください',1);
+  let k=0,n=0,last=(S.posts.filter(p=>p.status!=='draft').sort((x,y)=>((y.sched||y.postedAt)||'').localeCompare((x.sched||x.postedAt)||''))[0]||{}).text;const now=nowISO();
+  for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);if(!a.days.includes(d.getDay()))continue;
+   for(let j=0;j<a.per;j++){const [h,m]=a.start.split(':').map(Number);const t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m+j*a.gap);const iso=dstr(t)+'T'+p2(t.getHours())+':'+p2(t.getMinutes());
+    if(iso<now||S.posts.some(p=>p.auto&&p.sched===iso))continue;
+    let text=pool[k%pool.length];k++;if(text===last&&pool.length>1){text=pool[k%pool.length];k++}
+    if(text===last)continue;last=text;const o={id:uid(),kind:'normal',text,sched:iso,status:'scheduled',at:now,auto:true};S.posts.push(o);await save('posts',o);n++}}
+  oplog('自動枠の予約作成 '+n+'件');toast(n+'件の予約を作成しました');V.xSub='list';V.xf='scheduled';render()},
+ /* 分析 */
+ an(t){V.an[t.dataset.k]=t.dataset.v;render()},anMove(t){V.an.m=addMonth(V.an.m,+t.dataset.v);render()},
+ goalEdit(){const g=S.meta.goals||{};sheet(`<h2>月間目標</h2><div class="muted">0または空欄=目標なし</div>${[['react','反応者数'],['guided','案内人数'],['trial','体験入店数'],['visit','無料初回来店数']].map(x=>`<label>${x[1]}</label><input id="g_${x[0]}" type="number" min="0" value="${g[x[0]]||''}">`).join('')}<button class="b w" style="margin-top:12px" data-a="goalSave">保存</button>`)},
+ async goalSave(){const g={};['react','guided','trial','visit'].forEach(k=>g[k]=+val('g_'+k)||0);await setMeta('goals',g);closeSheet();render()},
+ metAdd(){sheet(`<h2>SNS実績を手入力</h2><label>日付</label><input id="m_d" type="date" value="${today()}"><label>SNS</label><select id="m_s">${SNS.map(s=>`<option>${s}</option>`).join('')}</select><div class="grid"><div><label>投稿数</label><input id="m_p" type="number" value="0"></div><div><label>いいね数</label><input id="m_l" type="number" value="0"></div></div><button class="b w" style="margin-top:12px" data-a="metSave">保存</button>`)},
+ async metSave(){const o={id:uid(),date:val('m_d'),sns:val('m_s'),posts:+val('m_p')||0,likes:+val('m_l')||0};S.metrics.push(o);await save('metrics',o);closeSheet();render();toast('保存しました')}
+};
+function autoRead(){const a=autoCfg();if($('#aStart')){a.start=val('aStart')||'20:00';a.per=Math.max(1,Math.min(10,+val('aPer')||1));a.gap=Math.max(30,+val('aGap')||180);a.pool=val('aPool')}return a}
+function exportReactors(L,name){const h=['sns','user','url','at','post','type','tag','status','guided','lastAt','note','opt'];const t=[h.join(',')].concat(L.map(r=>h.map(k=>csvCell(k==='guided'?(r.guided?'1':'0'):k==='opt'?(isOpt(r)?'1':'0'):r[k])).join(','))).join('\n');dl(name,'﻿'+t,'text/csv');oplog('CSV出力 '+L.length+'件');toast(L.length+'件をCSV出力')}
+/* 投稿処理 */
+function dupAdjacent(text,when,selfId){const n=s=>s.replace(/\s+/g,' ').trim();const L=S.posts.filter(p=>p.id!==selfId&&p.status!=='draft'&&p.status!=='failed').map(p=>({t:(p.status==='posted'?p.postedAt:p.sched)||'',x:p.text})).sort((a,b)=>a.t.localeCompare(b.t));let prev=null,next=null;for(const p of L){if(p.t<=when)prev=p;else{next=p;break}}return [prev,next].some(p=>p&&n(p.x)===n(text))}
+async function submitPost(quote,mode){
+ const d=V.draft,text=d.text.trim();if(!text)return toast('文章を入力してください',1);
+ if(tweetLen(text)>280)return toast('280(全角140文字)を超えています',1);
+ if(quote&&!/^https?:\/\/(x|twitter)\.com\/.+\/status\/\d+/.test(d.quoteUrl.trim()))return toast('引用元URLを正しく入力してください(…/status/数字)',1);
+ const when=mode==='now'||mode==='record'?nowISO():(d.sched||'');
+ if(mode==='sched'&&!when)return toast('予約日時を入力してください',1);
+ if(mode!=='draft'&&dupAdjacent(text,when||nowISO(),V.editId))return toast('直前/直後の投稿と同じ文章です。変更してください',1);
+ const old=V.editId?byId(S.posts,V.editId):null;
+ const p=old||{id:uid(),at:nowISO()};Object.assign(p,{kind:quote?'quote':'normal',text,quoteUrl:quote?d.quoteUrl.trim():'',sched:mode==='draft'?(d.sched||''):when,status:mode==='draft'?'draft':mode==='record'?'posted':'scheduled'});
+ if(mode==='record')p.postedAt=nowISO();
+ if(!old)S.posts.push(p);await save('posts',p);oplog('投稿'+({now:'(今すぐ)',sched:'予約',draft:'下書き',record:'記録'}[mode])+' '+text.slice(0,16));
+ V.editId=null;V.draft={text:'',sched:'',quoteUrl:'',quoteId:''};V.pats=[];V.media=[];V.mediaUrls=[];
+ if(mode==='now')openPost(p);else{V.xSub='list';V.xf='all';render();toast(mode==='draft'?'下書きを保存しました':mode==='record'?'投稿済みとして記録しました':'予約を保存しました')}}
+async function postMark(p,ok){p.status=ok?'posted':'failed';if(ok){p.postedAt=nowISO();p.err=''}else p.err='投稿が完了しませんでした(手動確認)';await save('posts',p);oplog('投稿'+(ok?'済み':'失敗')+'記録');closeSheet();render();toast('記録しました')}
+function openPost(p){
+ const u='https://x.com/intent/post?text='+encodeURIComponent(p.text)+(p.kind==='quote'&&p.quoteUrl?'&url='+encodeURIComponent(p.quoteUrl):'');
+ S.meta.pending=p.id;setMeta('pending',p.id);openUrl(u);render()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
+ if(V.dm&&V.dm.opened&&$('#sheet').classList.contains('on')){dmShow();return}
+ if(S.meta.pending){const p=byId(S.posts,S.meta.pending);setMeta('pending','');if(p&&p.status!=='posted')sheet(`<h2>投稿できましたか？</h2><div class="pre">${esc(p.text)}</div><div class="grid" style="margin-top:12px"><button class="b" data-a="pDone" data-id="${p.id}" data-ok="1">投稿できた</button><button class="b d" data-a="pDone" data-id="${p.id}" data-ok="0">失敗/しなかった</button></div><button class="b o w" style="margin-top:8px" data-a="close">あとで(予約のまま)</button>`)}
+ else if(overdue().length)render()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const f=A[t.dataset.a];if(!f)return;if(t.tagName==='A')e.preventDefault();try{const r=f(t,e);if(r&&r.catch)r.catch(x=>{logErr(t.dataset.a,x);toast('エラー: '+x.message,1)})}catch(x){logErr(t.dataset.a,x);toast('エラー: '+x.message,1)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.a==='qSrcSel'){const p=byId(S.posts,t.value);if(p){V.draft.quoteId=p.id;V.draft.quoteUrl=p.url;$('#cQuote').value=p.url;$('#prev').innerHTML=prevHtml(true)}}});
+document.addEventListener('input',e=>{const t=e.target;const i=t.dataset&&t.dataset.i;if(!i)return;
+ if(i==='rf'){V.rf[t.dataset.k]=t.value;if(t.tagName==='SELECT'||t.type==='date')render();else{$('#rlist').innerHTML=reactList();$('#rcnt').textContent=filtReact().length+'件'}}
+ else if(i==='draft'){V.draft[t.dataset.k]=t.value;if(t.dataset.k==='text'){const n=tweetLen(t.value),c=$('#cnt');c.textContent=n+' / 280';c.className=n>280?'chip r':''}$('#prev').innerHTML=prevHtml(V.xSub==='quote')}
+ else if(i==='media'){V.media=[...t.files];V.mediaUrls=V.media.filter(f=>f.type.startsWith('image/')).map(f=>URL.createObjectURL(f));if(V.media.filter(f=>f.type.startsWith('image/')).length>4)toast('画像は4枚までです',1);render()}
+ else if(i==='impfile'){const f=t.files[0];if(f)f.text().then(x=>{$('#i_text').value=x})}
+ else if(i==='dmbody'){V.dm.body=t.value}
+ else if(i==='dmq'){V.dmq=t.value;render()}
+ else if(i==='xq'){V.xq=t.value;$('#xlist').innerHTML=(()=>{const q=V.xq.toLowerCase();const F=V.xf==='overdue'?'od':V.xf;const L=S.posts.filter(p=>(F==='all'||postState(p)===F)&&(!q||p.text.toLowerCase().includes(q)));return L.map(postRow).join('')||empty('該当する投稿がありません。')})()}
+ else if(i==='genG'){V.genre=t.value}else if(i==='genT'){V.tone=t.value}
+ else if(i==='restore'){restoreFile(t)}});
+/* ===== バックアップ(Ver.2:追加/統合/置換) ===== */
+function dataObj(){const o={app:'x8sns',v:2,ver:APP_VER,at:nowISO()};['reactors','templates','dmlog','posts','metrics'].forEach(k=>o[k]=S[k]);o.meta={opt:S.meta.opt||{},auto:S.meta.auto||{},tags:S.meta.tags||DEFTAGS,ptpl:S.meta.ptpl||[],goals:S.meta.goals||{}};return o}
+async function snapshot(label){await setMeta('snapshot',{at:nowISO(),label,json:JSON.stringify(dataObj())})}
+function settingsSheet(){
+ const opt=Object.entries(S.meta.opt||{});const lb=S.meta.lastBackup,sn=S.meta.snapshot;
+ sheet(`<h2>設定・バックアップ <span class="chip m">Ver ${APP_VER}</span></h2>
+ <div class="warn"><b>データ消失のリスク:</b> データはこの端末のSafari内にだけ保存されます。Safariの履歴・Webサイトデータの削除、端末の変更・初期化で消えます。<b>週1回以上</b>バックアップしてください。</div>
+ <div class="card"><b>バックアップ</b><div class="muted">最終: ${lb?lb.replace('T',' ').slice(0,16):'未実施'}</div>
+ <button class="b w big" style="margin-top:8px" data-a="bkJson">ワンタップでJSONバックアップ</button>
+ <div class="grid" style="margin-top:8px"><button class="b o" data-a="exportAll">反応者CSV</button><button class="b o" data-a="exportDm">DM履歴CSV</button></div>
+ <label>JSONを読み込む(追加・統合・置換を選べます)</label><input type="file" accept=".json,application/json" data-i="restore">
+ ${sn?`<div class="muted" style="margin-top:8px">自動退避: ${sn.at.replace('T',' ')} (${esc(sn.label)})</div><button class="b o s" data-a="undoRestore">この状態に戻す</button>`:''}</div>
+ <div class="card"><b>SNS連携の状態</b>${SNS.map(s=>`<div class="item row"><span>${s}</span><span class="chip m">API未接続</span></div>`).join('')}<div class="muted">XのAPIは従量課金(投稿1件約$0.015、リンク付き約$0.20)のため未導入。TikTok・Instagramは自社投稿の「いいねした人」を公式APIで取得できません。有料連携は導入していません。</div></div>
+ <div class="card"><b>配信停止リスト(${opt.length}件)</b>${opt.map(([k,v])=>`<div class="item row"><span>${esc(v.sns)} @${esc(v.user)}</span><button class="b o s" data-a="optDel" data-k="${esc(k)}">解除</button></div>`).join('')||'<div class="muted">なし</div>'}</div>
+ <div class="card"><b>操作履歴(直近)</b><div style="max-height:150px;overflow:auto;font-size:12px" class="muted">${(S.meta.oplog||[]).slice(0,40).map(x=>esc(x.at.slice(5).replace('T',' ')+' '+x.t)).join('<br>')||'なし'}</div></div>
+ <div class="card"><b>エラーログ(${S.errors.length}件)</b><div style="max-height:130px;overflow:auto;font-size:12px" class="muted">${S.errors.slice(0,30).map(x=>esc(x.at.slice(5).replace('T',' ')+' '+x.where+': '+x.msg)).join('<br>')||'なし'}</div>${S.errors.length?'<button class="b o s" style="margin-top:6px" data-a="errClr">ログを消去</button>':''}</div>
+ <div class="card"><b>パスワード</b><input id="np" type="password" placeholder="新しいパスワード(6文字以上)" style="margin-top:6px"><button class="b o w" style="margin-top:6px" data-a="pwChg">変更</button><button class="b o w" style="margin-top:6px" data-a="lockNow">今すぐロック</button></div>
+ <div class="card"><b style="color:var(--rd)">データ削除</b><div class="muted">反応者・DM履歴・投稿・実績をすべて削除します。</div><button class="b d w" style="margin-top:6px" data-a="wipe">全データを削除</button></div>`)}
+Object.assign(A,{
+ async bkJson(){const ok=await dl('x8sns-backup-'+today()+'.json',JSON.stringify(dataObj(),null,1),'application/json');if(ok!==false){await setMeta('lastBackup',nowISO());oplog('JSONバックアップ');toast('バックアップを作成しました');render()}},
+ exportAll(){exportReactors(S.reactors,'x8sns-reactors-'+today()+'.csv')},
+ exportDm(){const h=['at','sns','user','type','template','reply','body'];const t=[h.join(',')].concat(S.dmlog.map(d=>[d.at,d.sns,d.user,TYPE[d.type],d.tplName,d.reply?'1':'0',d.body].map(csvCell).join(','))).join('\n');dl('x8sns-dm-'+today()+'.csv','﻿'+t,'text/csv');toast('DM履歴をCSV出力')},
+ async errClr(){S.errors=[];await DB.clear('errors');settingsSheet()},
+ async pwChg(){const p=val('np');if(p.length<6)return toast('6文字以上にしてください',1);const salt=b64(crypto.getRandomValues(new Uint8Array(16)));await setMeta('auth',{salt,hash:await hashPw(p,salt)});oplog('パスワード変更');toast('変更しました')},
+ lockNow(){try{sessionStorage.removeItem('x8ok')}catch(_){}location.reload()},
+ wipe(){ask('反応者・DM履歴・投稿・実績をすべて削除します。\n削除前の状態は「この状態に戻す」で復元できます。','全データを削除',async()=>{await snapshot('全削除前');for(const s of ['reactors','dmlog','posts','metrics'])await DB.clear(s),S[s]=[];await setMeta('opt',{});oplog('全データ削除');closeSheet();render();toast('削除しました')},'削除')},
+ undoRestore(){const sn=S.meta.snapshot;ask('「'+sn.label+'」('+sn.at.replace('T',' ')+')の状態に戻します。現在のデータは置き換わります。','戻す',async()=>{try{await applyImport(JSON.parse(sn.json),'replace',true);closeSheet();render();toast('戻しました')}catch(e){toast('失敗: '+e.message,1)}},'戻す')},
+ impMode(t){V.impMode=t.dataset.v;showImport()},
+ impConfirm(){const o=V.imp,mode=V.impMode;const lbl={add:'追加(重複は無視)',merge:'統合(重複は新しい方で更新)',replace:'完全置換(現在のデータを消して入れ替え)'}[mode];ask('復元方法: '+lbl+'\n反応者 '+(o.reactors||[]).length+'件 / DM '+(o.dmlog||[]).length+'件 / 投稿 '+(o.posts||[]).length+'件\n実行前に現在のデータを自動退避します。',mode==='replace'?'置換する':'実行する',async()=>{try{const r=await applyImport(o,mode);closeSheet();render();toast(`完了: 追加${r.add} 更新${r.upd} スキップ${r.skip}`)}catch(e){logErr('restore',e);showImportErr(e.message)}},mode==='replace'?'置換':'')}
+});
+async function restoreFile(inp){
+ const f=inp.files[0];if(!f)return;
+ try{const o=JSON.parse(await f.text());if(o.app!=='x8sns')throw new Error('このアプリのバックアップファイルではありません');V.imp=o;V.impMode='add';V.impName=f.name;showImport()}
+ catch(e){logErr('restore',e);showImportErr(e.message)}}
+function showImportErr(m){sheet(`<h2>復元できませんでした</h2><div class="warn err">${esc(m)}</div><div class="muted">現在のデータは変更されていません。別のバックアップファイルを選び直してください。</div><button class="b w" style="margin-top:12px" data-a="close">閉じる</button>`)}
+function showImport(){
+ const o=V.imp,m=V.impMode;
+ const dupR=(o.reactors||[]).filter(x=>S.reactors.some(r=>rKey(r)===rKey(x))).length,dupP=(o.posts||[]).filter(x=>byId(S.posts,x.id)).length,dupD=(o.dmlog||[]).filter(x=>byId(S.dmlog,x.id)).length;
+ sheet(`<h2>バックアップを読み込む</h2><div class="muted">${esc(V.impName||'')} / 作成 ${esc((o.at||'').replace('T',' '))} / Ver ${esc(o.ver||'1.x')}</div>
+ <div class="card tbl" style="margin-top:8px"><table><tr><th>種類</th><th>ファイル</th><th>現在</th><th>重複</th></tr><tr><td>反応者</td><td>${(o.reactors||[]).length}</td><td>${S.reactors.length}</td><td>${dupR}</td></tr><tr><td>DM履歴</td><td>${(o.dmlog||[]).length}</td><td>${S.dmlog.length}</td><td>${dupD}</td></tr><tr><td>投稿</td><td>${(o.posts||[]).length}</td><td>${S.posts.length}</td><td>${dupP}</td></tr></table></div>
+ <div class="seg">${[['add','追加'],['merge','統合'],['replace','置換']].map(x=>`<button class="${m===x[0]?'on':''}" data-a="impMode" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+ <div class="muted" style="margin-bottom:10px">${{add:'今あるデータは残し、ファイルにだけあるデータを追加します。重複は無視(最も安全)。',merge:'重複は更新日時が新しい方を採用して統合します。',replace:'現在のデータを消してファイルの内容に入れ替えます。※実行前に自動退避されます。'}[m]}</div>
+ <div class="grid"><button class="b o" data-a="close">やめる</button><button class="b ${m==='replace'?'d':''}" data-a="impConfirm">確認画面へ</button></div>`)}
+async function applyImport(o,mode,noSnap){
+ if(!noSnap)await snapshot('復元前の自動退避');
+ const rep={add:0,upd:0,skip:0};
+ if(mode==='replace'){for(const s of ['reactors','templates','dmlog','posts','metrics']){await DB.clear(s);S[s]=[]}}
+ const idMap={};
+ for(const x of o.reactors||[]){x.hist=x.hist||[];if(x.tag==null)x.tag='';const ex=S.reactors.find(r=>rKey(r)===rKey(x));
+  if(!ex){if(S.reactors.some(r=>r.id===x.id))x.id=uid();S.reactors.push(x);await DB.put('reactors',x);rep.add++}
+  else{idMap[x.id]=ex.id;if(mode==='merge'&&(x.lastAt||x.at||'')>(ex.lastAt||ex.at||'')){Object.assign(ex,x,{id:ex.id});await DB.put('reactors',ex);rep.upd++}else rep.skip++}}
+ for(const s of ['templates','dmlog','posts','metrics']){for(const x of o[s]||[]){if(s==='dmlog'&&idMap[x.reactorId])x.reactorId=idMap[x.reactorId];const ex=byId(S[s],x.id);
+  if(!ex){S[s].push(x);await DB.put(s,x);rep.add++}else if(mode==='merge'){Object.assign(ex,x);await DB.put(s,ex);rep.upd++}else rep.skip++}}
+ const m=o.meta||{};const opt=Object.assign({},mode==='replace'?{}:S.meta.opt||{},m.opt||{});await setMeta('opt',opt);
+ if(m.auto&&(mode==='replace'||!S.meta.auto))await setMeta('auto',m.auto);if(m.goals&&(mode==='replace'||!S.meta.goals))await setMeta('goals',m.goals);
+ if(m.tags&&(mode==='replace'||!S.meta.tags))await setMeta('tags',m.tags);if(m.ptpl)await setMeta('ptpl',mode==='replace'?m.ptpl:[...(S.meta.ptpl||[]),...m.ptpl.filter(p=>!(S.meta.ptpl||[]).some(q=>q.id===p.id))]);
+ await seedTemplates();await oplog('JSON復元('+mode+') 追加'+rep.add+' 更新'+rep.upd);return rep}
+/* ===== 起動 ===== */
+window.addEventListener('online',()=>{V.offline=false;render()});window.addEventListener('offline',()=>{V.offline=true;render()});
+(async()=>{
+ try{await DB.open();await load();await migrate();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}}
+ catch(e){$('#boot').innerHTML='<p class="muted">この環境ではデータ保存(IndexedDB)が使えません。Safariのプライベートモードを解除してください。<br>'+esc(e.message)+'</p>';return}
+ V.offline=navigator.onLine===false;
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(nw)nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){V.upd=true;render()}})})}).catch(e=>logErr('sw',e))}
+ let ok=false;try{ok=sessionStorage.getItem('x8ok')==='1'}catch(_){}
+ $('#boot').style.display='none';
+ if(ok&&S.meta.auth){render()}else lockUI();
+})();
+</script>
+</body>
+</html>
