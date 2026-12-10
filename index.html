@@ -76,7 +76,9 @@ label{display:block;font-size:12px;color:var(--gy);margin:10px 0 4px}
 #sheet{position:fixed;inset:0;z-index:20;display:none}
 #sheet.on{display:block}
 #sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.72)}
-#sheet .pan{position:absolute;left:0;right:0;bottom:0;max-height:94%;overflow:auto;background:var(--bk2);border-top:2px solid var(--gd);border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+#sheet .pan{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - env(safe-area-inset-top) - 64px);overflow:auto;background:var(--bk2);border-top:2px solid var(--gd);border-radius:20px 20px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+#sheet .sx{position:sticky;top:-16px;z-index:3;background:var(--bk2);margin:-16px -16px 6px;padding:10px 14px 6px;text-align:right;border-radius:20px 20px 0 0}
+#sheet .sx button{background:#000;color:var(--gd);border:1px solid var(--gd2);border-radius:99px;padding:8px 18px;font-size:15px;font-weight:700;font-family:inherit}
 #lock,#boot{position:fixed;inset:0;z-index:50;background:var(--bk);display:flex;flex-direction:column;justify-content:center;padding:30px;gap:10px}
 #boot{z-index:70;align-items:center;text-align:center}
 #boot b{font-size:54px;color:var(--gd);letter-spacing:.1em}
@@ -113,7 +115,7 @@ label{display:block;font-size:12px;color:var(--gy);margin:10px 0 4px}
 <script>
 'use strict';
 /* ===== 定数 ===== */
-const APP_VER='2.0.2',SCHEMA=2;
+const APP_VER='2.0.3',SCHEMA=2;
 const SNS=['TikTok','X','Instagram'];
 const ST={job:['未対応','案内済み','返信あり','興味あり','面談予定','体験予定','体験済み','採用','見送り'],cust:['未対応','案内済み','返信あり','興味あり','来店予定','来店済み','見送り','配信停止']};
 const TYPE={job:'求人',cust:'無料初回'};
@@ -217,7 +219,7 @@ async function dl(name,text,mime){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true}
 const csvCell=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function parseCSV(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.some(x=>x!==''))rows.push(r);r=[]}else c+=ch}r.push(c);if(r.some(x=>x!==''))rows.push(r);return rows}
-function sheet(h){const s=$('#sheet');s.innerHTML='<div class="bd" data-a="close"></div><div class="pan">'+h+'</div>';s.classList.add('on')}
+function sheet(h){const s=$('#sheet');s.innerHTML='<div class="bd" data-a="close"></div><div class="pan"><div class="sx"><button data-a="close">✕ 閉じる</button></div>'+h+'</div>';s.classList.add('on')}
 function closeSheet(){$('#sheet').classList.remove('on');$('#sheet').innerHTML=''}
 function ask(msg,ok,fn,word){V.askFn=fn;V.askWord=word||'';sheet(`<h2>確認</h2><div style="margin:8px 0 12px;white-space:pre-wrap">${esc(msg)}</div>${word?`<input id="askw" placeholder="「${esc(word)}」と入力">`:''}<div class="grid" style="margin-top:12px"><button class="b o" data-a="close">キャンセル</button><button class="b d" data-a="askOk">${esc(ok)}</button></div>`)}
 const val=id=>{const e=$('#'+id);return e?e.value:''};
