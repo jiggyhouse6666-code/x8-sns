@@ -53,6 +53,8 @@ button.b.w{width:100%}
 button.b.big{min-height:58px;font-size:17px}
 button:disabled{opacity:.4}
 input,select,textarea{width:100%;background:#000;color:#fff;border:1px solid #333;border-radius:12px;padding:12px;font:inherit;font-size:16px}
+input[type=date],input[type=datetime-local],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;min-height:50px;text-align:left;line-height:1.2}
+input::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
 textarea{min-height:120px;resize:vertical}
 label{display:block;font-size:12px;color:var(--gy);margin:10px 0 4px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
@@ -111,7 +113,7 @@ label{display:block;font-size:12px;color:var(--gy);margin:10px 0 4px}
 <script>
 'use strict';
 /* ===== 定数 ===== */
-const APP_VER='2.0.1',SCHEMA=2;
+const APP_VER='2.0.2',SCHEMA=2;
 const SNS=['TikTok','X','Instagram'];
 const ST={job:['未対応','案内済み','返信あり','興味あり','面談予定','体験予定','体験済み','採用','見送り'],cust:['未対応','案内済み','返信あり','興味あり','来店予定','来店済み','見送り','配信停止']};
 const TYPE={job:'求人',cust:'無料初回'};
