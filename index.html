@@ -117,7 +117,7 @@ label{display:block;font-size:12px;color:var(--gy);margin:10px 0 4px}
 <script>
 'use strict';
 /* ===== 定数 ===== */
-const APP_VER='2.0.5',SCHEMA=2;
+const APP_VER='2.0.6',SCHEMA=2;
 const SNS=['TikTok','X','Instagram'];
 const ST={job:['未対応','案内済み','返信あり','興味あり','面談予定','体験予定','体験済み','採用','見送り'],cust:['未対応','案内済み','返信あり','興味あり','来店予定','来店済み','見送り','配信停止']};
 const TYPE={job:'求人',cust:'無料初回'};
@@ -129,7 +129,7 @@ const WD=['日','月','火','水','木','金','土'];
 const STORES=['reactors','templates','dmlog','posts','metrics','errors','meta'];
 const DEFTAGS=['#歌舞伎町','#ホスト','#X8本店'];
 const S={reactors:[],templates:[],dmlog:[],posts:[],metrics:[],errors:[],meta:{}};
-const V={tab:'home',rf:{sns:'',mode:'job',q:'',st:'',quick:'',from:'',to:'',sort:'new'},bulk:false,sel:{},dmType:'job',dmSub:'targets',dmGrp:'new',dmSel:{},dmq:'',xSub:'compose',xf:'all',xq:'',draft:{text:'',sched:'',quoteUrl:'',quoteId:''},pats:[],cv:'month',cd:'',an:{g:'month',sns:'all',m:''},media:[],mediaUrls:[],tone:'丁寧',genre:'求人募集',ld:{},offline:false,upd:false};
+const V={tab:'home',rf:{sns:'',mode:'job',q:'',st:'',quick:'',from:'',to:'',sort:'new'},bulk:false,sel:{},dmType:'job',dmSub:'targets',dmGrp:'new',dmSel:{},dmq:'',xSub:'compose',xf:'all',xq:'',draft:{text:'',sched:'',quoteUrl:'',quoteId:''},pats:[],cv:'month',cd:'',an:{g:'month',sns:'all',m:''},media:[],mediaUrls:[],tone:'丁寧',genre:'求人募集',qs:{stance:'共感',purpose:'job'},qurl:'',ld:{},offline:false,upd:false};
 /* ===== ユーティリティ ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -382,6 +382,13 @@ function mkPost(g,tone){const G=GEN[g],T=TONES[tone],tags=(S.meta.tags||DEFTAGS)
  if(tone==='高級感')return '◆ '+bare+' ◆\n'+b+'\n'+c+'\n'+tags;
  if(tone==='フランク')return pick(['ねえねえ、','お知らせ！','聞いてー！'])+bare+'\n'+b+'\n'+c+'\n'+tags;
  return h+'\n'+b+'\n'+c+'\n'+tags}
+const QG={
+ '共感':{o:['これは本当にそう。','わかる、まさにこれ。','この意見、すごく共感します。','うなずきながら読みました。'],k:['それに、','そして、']},
+ '反対':{o:['これは個人的には少し違う意見です。','そういう見方もあるけど、自分は違う考えです。','ここは意見が分かれるところだと思います。'],k:['ただ、','でも、']},
+ job:{b:['夜の仕事も、まず雰囲気を見てから決めていいと思う。X8本店の体験入店は1時間で体入費5,000円、未経験でも大丈夫です。','悩んでいるなら、体験入店で実際に見てみるのも一つ。X8本店は1時間・体入費5,000円です。','仕事選びは、やってみないと分からないこともある。X8本店では1時間5,000円の体験入店を受け付けています。'],c:['気になる人はDMください。','質問だけでもOKです。','行けそうな日をDMで教えてください。']},
+ cust:{b:['初めてのお店は不安だと思うけど、X8本店は初回無料でご案内しています。一人でも大丈夫です。','気になるなら、一度遊びに来てみてください。X8本店は初回無料です。','迷っているなら、まず体験してみるのが一番早い。X8本店は初回無料でご案内できます。'],c:['行けそうな日をDMで教えてください。','気軽にDMどうぞ。','お待ちしています。']}};
+function genQuote(){const st=V.qs.stance,pu=V.qs.purpose,tags=(S.meta.tags||DEFTAGS).join(' ');const o=[];let n=0;while(o.length<3&&n++<80){const t=pick(QG[st].o)+'\n'+pick(QG[st].k)+pick(QG[pu].b)+'\n'+pick(QG[pu].c)+'\n'+tags;if(!o.includes(t)&&tweetLen(t)<=280)o.push(t)}return o}
+const QURL=/https?:\/\/(?:www\.)?(?:x|twitter)\.com\/[^\s\/?]+\/status\/\d+/;
 function genPats(g,tone){const o=[];let n=0;while(o.length<3&&n++<40){const t=mkPost(g,tone);if(!o.includes(t))o.push(t)}return o}
 function postState(p){if(p.status==='scheduled'&&p.sched&&p.sched<nowISO())return 'od';return p.status}
 const PSL={od:'未実行(期限超過)',scheduled:'予約中',posted:'投稿済み',failed:'失敗',draft:'下書き'},PSC={od:'r',scheduled:'',posted:'g',failed:'r',draft:'m'};
@@ -400,6 +407,11 @@ function xCompose(q){
  return `${V.editId?'<div class="warn">編集中の投稿です。保存すると上書きされます。<button class="b o s" data-a="editCancel">編集をやめる</button></div>':''}
  ${q?`<label>引用元URL</label><input id="cQuote" value="${esc(d.quoteUrl)}" placeholder="https://x.com/アカウント/status/..." data-i="draft" data-k="quoteUrl">
  ${src.length?`<label>または過去の投稿から選ぶ</label><select data-a="qSrcSel" onchange="">${'<option value="">選択…</option>'+src.slice(0,30).map(p=>`<option value="${p.id}" ${d.quoteId===p.id?'selected':''}>${fmt(p.postedAt)} ${esc(p.text.slice(0,24))}</option>`).join('')}</select>`:''}`:''}
+${q?`<h2>引用コメントを自動作成</h2><div class="muted">リンクを貼ると、選んだ立場と内容でコメントを3案作ります。※投稿の中身は読み取れないので、汎用のコメントです。必要なら編集してください。</div>
+ <button class="b w big" style="margin-top:8px" data-a="qPaste">リンクを貼り付けて作成</button>
+ <label>立場</label><div class="seg">${[['共感','共感(肯定的)'],['反対','反対(否定的)']].map(x=>`<button class="${V.qs.stance===x[0]?'on':''}" data-a="qSet" data-k="stance" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+ <label>つなげる内容</label><div class="seg">${[['job','体験入店'],['cust','無料初回']].map(x=>`<button class="${V.qs.purpose===x[0]?'on':''}" data-a="qSet" data-k="purpose" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+ <button class="b o w s" data-a="qRegen">別の案を作る</button>${V.pats.map((p,i)=>`<div class="pre" style="margin-top:8px">${esc(p)}</div><div class="grid" style="margin-top:4px"><button class="b o s" data-a="copyPat" data-i="${i}">コピー</button><button class="b s" data-a="usePat" data-i="${i}">この案を使う</button></div>`).join('')}`:''}
  <label>${q?'引用コメント':'投稿文'}<span style="float:right" id="cnt" class="${n>280?'chip r':''}">${n} / 280</span></label>
  <textarea id="cText" data-i="draft" data-k="text" placeholder="${q?'コメントを入力':'投稿文を入力'}">${esc(d.text)}</textarea>
  <div class="tabs" style="margin-top:6px">${tags.map(t=>`<button data-a="addTag" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<button data-a="tagMgr">＋管理</button></div>
@@ -572,6 +584,11 @@ const A={
  ptUse(t){V.draft.text=byId(S.meta.ptpl,t.dataset.id).text;closeSheet();render()},
  async ptDel(t){await setMeta('ptpl',S.meta.ptpl.filter(p=>p.id!==t.dataset.id));A.ptPick()},
  qSrcSel(t){},
+ qSet(t){V.qs[t.dataset.k]=t.dataset.v;if(QURL.test(V.draft.quoteUrl))V.pats=genQuote();render()},
+ qRegen(){if(!QURL.test(V.draft.quoteUrl))return toast('先に引用元のリンクを入れてください',1);V.pats=genQuote();render()},
+ async qPaste(){let t='';try{t=await navigator.clipboard.readText()}catch(e){return toast('貼り付けが許可されませんでした。下の入力欄にリンクを貼ってください',1)}
+  const m=t.match(QURL);if(!m)return toast('コピーしたXの投稿リンクが見つかりません',1);V.draft.quoteUrl=m[0];V.pats=genQuote();render();toast('3案を作りました')},
+
  qs(t){const d=new Date();const v=t.dataset.v;if(v[0]==='n')d.setDate(d.getDate()+1);const h=v.slice(1);V.draft.sched=dstr(d)+'T'+p2(h)+':00';render()},
  mediaClr(){V.media=[];V.mediaUrls=[];render()},
  async shareMedia(){const text=V.draft.text;if(!V.media.length)return toast('先に画像・動画を選んでください',1);
@@ -641,6 +658,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.a==='qSrcSel'){const p=byId(S.posts,t.value);if(p){V.draft.quoteId=p.id;V.draft.quoteUrl=p.url;$('#cQuote').value=p.url;$('#prev').innerHTML=prevHtml(true)}}});
 document.addEventListener('input',e=>{const t=e.target;const i=t.dataset&&t.dataset.i;if(!i)return;
  if(i==='rf'){V.rf[t.dataset.k]=t.value;if(t.tagName==='SELECT'||t.type==='date')render();else{$('#rlist').innerHTML=reactList();$('#rcnt').textContent=filtReact().length+'件'}}
+ else if(i==='draft'&&t.dataset.k==='quoteUrl'){V.draft.quoteUrl=t.value;const m=t.value.match(QURL);if(m&&m[0]!==V.qurl){V.qurl=m[0];V.draft.quoteUrl=m[0];V.pats=genQuote();render();toast('3案を作りました')}$('#prev')&&($('#prev').innerHTML=prevHtml(true))}
  else if(i==='draft'){V.draft[t.dataset.k]=t.value;if(t.dataset.k==='text'){const n=tweetLen(t.value),c=$('#cnt');c.textContent=n+' / 280';c.className=n>280?'chip r':''}$('#prev').innerHTML=prevHtml(V.xSub==='quote')}
  else if(i==='media'){V.media=[...t.files];V.mediaUrls=V.media.filter(f=>f.type.startsWith('image/')).map(f=>URL.createObjectURL(f));if(V.media.filter(f=>f.type.startsWith('image/')).length>4)toast('画像は4枚までです',1);render()}
  else if(i==='impfile'){const f=t.files[0];if(f)f.text().then(x=>{$('#i_text').value=x})}
