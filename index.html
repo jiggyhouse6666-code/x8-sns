@@ -117,7 +117,7 @@ label{display:block;font-size:12px;color:var(--gy);margin:10px 0 4px}
 <script>
 'use strict';
 /* ===== 定数 ===== */
-const APP_VER='2.0.4',SCHEMA=2;
+const APP_VER='2.0.5',SCHEMA=2;
 const SNS=['TikTok','X','Instagram'];
 const ST={job:['未対応','案内済み','返信あり','興味あり','面談予定','体験予定','体験済み','採用','見送り'],cust:['未対応','案内済み','返信あり','興味あり','来店予定','来店済み','見送り','配信停止']};
 const TYPE={job:'求人',cust:'無料初回'};
@@ -178,8 +178,10 @@ function unlock(){try{sessionStorage.setItem('x8ok','1')}catch(_){}$('#lock').st
 const SEEDS=[
  {seed:'job_inexp',type:'job',phase:'first',cat:'未経験者向け求人',name:'未経験者向け求人',body:'{name}さん、はじめまして。X8本店です。\n投稿を見てくださりありがとうございます。\n未経験の方も歓迎しています。先輩スタッフがサポートしますので、まずはお話だけでも大丈夫です。\nご興味があれば、お気軽にご返信ください。\n※不要な場合は「停止」とご返信ください。'},
  {seed:'job_exp',type:'job',phase:'first',cat:'経験者向け求人',name:'経験者向け求人',body:'{name}さん、はじめまして。X8本店です。\n投稿を見てくださりありがとうございます。\nこれまでのご経験を活かせる環境を用意しています。条件面のご相談もお受けします。\nご興味があれば、お気軽にご返信ください。\n※不要な場合は「停止」とご返信ください。'},
- {seed:'job_taiken',type:'job',phase:'first',cat:'体験入店案内',name:'体験入店案内',legacy:'体験入店ご案内',prev:['{name}さん、はじめまして。X8本店です。\n投稿を見てくださりありがとうございます。\n体験入店のご案内をさせていただけます。\nご興味があれば、お気軽にご返信ください。\n※不要な場合は「停止」とご返信ください。'],body:'{name}さん、突然ごめんなさい。X8本店の者です。\n投稿を見てくれてありがとうございます！\nもしお仕事を探していたら、体験入店はどうですか？1時間で体入費5,000円、未経験でも大丈夫です。雰囲気を見に来るだけでもOKです。\n気になったら、行けそうな日を教えてください。\n(連絡が不要なら「停止」と送ってください)'},
- {seed:'cust_free',type:'cust',phase:'first',cat:'無料初回案内',name:'無料初回案内',legacy:'無料初回ご案内',prev:['{name}さん、はじめまして。X8本店です。\n投稿を見てくださりありがとうございます。\n初めての方向けに、無料初回のご案内をしています。\nご興味があれば、お気軽にご返信ください。\n※不要な場合は「停止」とご返信ください。'],body:'{name}さん、突然ごめんなさい。X8本店の者です。\n投稿を見てくれてありがとうございます！\n初めてなら、初回は無料でご案内できます。一人で来ても大丈夫です。\n気になったら、行けそうな日を教えてください。\n(連絡が不要なら「停止」と送ってください)'},
+ {seed:'job_taiken',type:'job',phase:'first',cat:'体験入店案内',name:'体験入店案内(投稿を見た人)',prevName:['体験入店案内','体験入店ご案内'],legacy:'体験入店ご案内',prev:['{name}さん、はじめまして。X8本店です。\n投稿を見てくださりありがとうございます。\n体験入店のご案内をさせていただけます。\nご興味があれば、お気軽にご返信ください。\n※不要な場合は「停止」とご返信ください。'],body:'{name}さん、突然ごめんなさい。X8本店の者です。\n投稿を見てくれてありがとうございます！\nもしお仕事を探していたら、体験入店はどうですか？1時間で体入費5,000円、未経験でも大丈夫です。雰囲気を見に来るだけでもOKです。\n気になったら、行けそうな日を教えてください。\n(連絡が不要なら「停止」と送ってください)'},
+ {seed:'cust_free',type:'cust',phase:'first',cat:'無料初回案内',name:'無料初回案内(投稿を見た人)',prevName:['無料初回案内','無料初回ご案内'],legacy:'無料初回ご案内',prev:['{name}さん、はじめまして。X8本店です。\n投稿を見てくださりありがとうございます。\n初めての方向けに、無料初回のご案内をしています。\nご興味があれば、お気軽にご返信ください。\n※不要な場合は「停止」とご返信ください。'],body:'{name}さん、突然ごめんなさい。X8本店の者です。\n投稿を見てくれてありがとうございます！\n初めてなら、初回は無料でご案内できます。一人で来ても大丈夫です。\n気になったら、行けそうな日を教えてください。\n(連絡が不要なら「停止」と送ってください)'},
+ {seed:'job_taiken2',type:'job',phase:'first',cat:'体験入店案内',name:'体験入店案内(投稿を見ていない人)',body:'{name}さん、突然ごめんなさい。X8本店の者です。\nもしお仕事を探していたら、体験入店はどうですか？1時間で体入費5,000円、未経験でも大丈夫です。雰囲気を見に来るだけでもOKです。\n気になったら、行けそうな日を教えてください。\n(連絡が不要なら「停止」と送ってください)'},
+ {seed:'cust_free2',type:'cust',phase:'first',cat:'無料初回案内',name:'無料初回案内(投稿を見ていない人)',body:'{name}さん、突然ごめんなさい。X8本店の者です。\n初めてのお店に行ってみたい気分なら、初回は無料でご案内できます。一人で来ても大丈夫です。\n気になったら、行けそうな日を教えてください。\n(連絡が不要なら「停止」と送ってください)'},
  {seed:'job_event',type:'job',phase:'first',cat:'イベント案内',name:'【求人】イベント案内',body:'{name}さん、X8本店です。\n(日時・内容を入力)のイベントを開催します。雰囲気を見たい方の見学・体験も歓迎です。\nご興味があればご返信ください。\n※不要な場合は「停止」とご返信ください。'},
  {seed:'cust_event',type:'cust',phase:'first',cat:'イベント案内',name:'【無料初回】イベント案内',body:'{name}さん、X8本店です。\n(日時・内容を入力)のイベントを開催します。初めての方も歓迎です。\nご興味があればご返信ください。\n※不要な場合は「停止」とご返信ください。'},
  {seed:'job_re',type:'job',phase:'re',cat:'再アプローチ',name:'【求人】再アプローチ',body:'{name}さん、先日ご連絡したX8本店です。\n体験入店について、ご検討はいかがでしょうか。質問だけでもお気軽にどうぞ。\n※不要な場合は「停止」とご返信ください。'},
@@ -187,7 +189,7 @@ const SEEDS=[
  {seed:'job_reply',type:'job',phase:'reply',cat:'返信用',name:'体験入店・返信用',body:'ご返信ありがとうございます！\n体験入店のご希望日や、気になる点があれば教えてください。担当よりご案内します。',legacy:'体験入店・返信用'},
  {seed:'cust_reply',type:'cust',phase:'reply',cat:'返信用',name:'無料初回・返信用',body:'ご返信ありがとうございます！\nご来店希望の日時を教えてください。空き状況をご案内します。',legacy:'無料初回・返信用'}];
 async function seedTemplates(){let n=0;for(const s of SEEDS){let ex=S.templates.find(t=>t.seed===s.seed)||(s.legacy&&S.templates.find(t=>t.name===s.legacy&&t.type===s.type));
- if(ex){let ch=false;if(!ex.seed||!ex.cat){ex.seed=s.seed;ex.cat=ex.cat||s.cat;ch=true}if(s.prev&&s.prev.some(b=>b===ex.body.replace(/\n/g,'\\n')||b.replace(/\\n/g,'\n')===ex.body)){ex.body=s.body.replace(/\\n/g,'\n');ch=true}if(ch)await save('templates',ex);continue}
+ if(ex){let ch=false;if(!ex.seed||!ex.cat){ex.seed=s.seed;ex.cat=ex.cat||s.cat;ch=true}if(s.prev&&s.prev.some(b=>b===ex.body.replace(/\n/g,'\\n')||b.replace(/\\n/g,'\n')===ex.body)){ex.body=s.body.replace(/\\n/g,'\n');ch=true}if(s.prevName&&s.prevName.includes(ex.name)){ex.name=s.name;ch=true}if(ch)await save('templates',ex);continue}
  const o={id:uid(),type:s.type,phase:s.phase,cat:s.cat,name:s.name,body:s.body,seed:s.seed};S.templates.push(o);await save('templates',o);n++}return n}
 /* ===== データ移行(Ver.1→2) ===== */
 async function migrate(){
